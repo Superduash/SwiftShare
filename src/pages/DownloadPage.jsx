@@ -26,6 +26,7 @@ import CountdownRing from '../components/CountdownRing'
 import FileCard from '../components/FileCard'
 import TransferReceipt from '../components/TransferReceipt'
 import DownloadChoiceModal from '../components/DownloadChoiceModal'
+import SeparateDownloadsModal from '../components/SeparateDownloadsModal'
 import { copyToClipboard, shareOrCopy, copyFileToClipboard, isImageFile, isTextFile } from '../utils/clipboard'
 import ErrorState from '../components/ErrorState'
 import StatusBanner from '../components/StatusBanner'
@@ -115,6 +116,7 @@ export default function DownloadPage() {
   const [passwordVerified, setPasswordVerified] = useState(false)
   const [password, setPassword] = useState('')
   const [showDownloadChoiceModal, setShowDownloadChoiceModal] = useState(false)
+  const [separateModal, setSeparateModal] = useState({ open: false, afterBulk: false })
   const sessionIdRef = useRef(
     typeof crypto !== 'undefined' && crypto.randomUUID
       ? crypto.randomUUID()
@@ -762,6 +764,13 @@ export default function DownloadPage() {
   // Download all separate files
   const handleDownloadSeparate = useCallback(async () => {
     if (downloading) return
+
+    // "One at a time" mode: every file gets its own click, which browsers never block.
+    if (getSettings().multiDownloadMode === 'manual') {
+      setSeparateModal({ open: true, afterBulk: false })
+      return
+    }
+
     setDownloaded(false)
     setDownloading(true)
     const toastId = toast.loading(`Preparing to download ${meta?.files?.length || 0} files...`)
@@ -811,7 +820,21 @@ export default function DownloadPage() {
         }
       }
 
-      toast.success('All files downloaded!', { id: toastId })
+      toast.success((t) => (
+        <span className="flex items-center gap-2 flex-wrap">
+          <span>Started {total} downloads.</span>
+          <button
+            type="button"
+            className="underline font-semibold"
+            onClick={() => {
+              toast.dismiss(t.id)
+              setSeparateModal({ open: true, afterBulk: true })
+            }}
+          >
+            Missing files?
+          </button>
+        </span>
+      ), { id: toastId, duration: 10000 })
       downloadedAnyRef.current = true
       setDownloaded(true)
 
@@ -1070,6 +1093,14 @@ export default function DownloadPage() {
         isBurnMode={meta?.burnAfterDownload}
         onDownloadZip={handleDownload}
         onDownloadSeparate={handleDownloadSeparate}
+      />
+
+      <SeparateDownloadsModal
+        open={separateModal.open}
+        afterBulk={separateModal.afterBulk}
+        onClose={() => setSeparateModal({ open: false, afterBulk: false })}
+        files={meta?.files || []}
+        onDownloadFile={handleDownloadSingle}
       />
 
       <main className="app-main-offset">

@@ -18,7 +18,9 @@ import {
   ChevronUp,
   ShieldCheck,
   ShieldAlert,
+  Files,
 } from 'lucide-react'
+import MultiDownloadGuide from './MultiDownloadGuide'
 import { useTheme } from '../context/ThemeContext'
 import { getSettings, saveSettings, clearTransfers } from '../utils/storage'
 import toast from 'react-hot-toast'
@@ -35,6 +37,7 @@ export default function SettingsPanel({ open, onClose }) {
   const [settings, setSettings] = useState(getSettings)
   const [cameraStatus, setCameraStatus] = useState('checking') // 'granted' | 'denied' | 'prompt' | 'unsupported'
   const [showPermGuide, setShowPermGuide] = useState(false)
+  const [showDownloadGuide, setShowDownloadGuide] = useState(false)
 
   const checkCameraPerm = useCallback(async () => {
     if (typeof navigator === 'undefined' || !navigator.permissions?.query) {
@@ -541,6 +544,71 @@ export default function SettingsPanel({ open, onClose }) {
                       <p><strong className="text-[var(--text)]">• Mobile / PWA:</strong> Tap the lock icon in the address bar (or Android Phone Settings &gt; Apps &gt; SwiftShare &gt; Permissions) and toggle Camera to Allow.</p>
                       <p><strong className="text-[var(--text)]">• iPhone / Safari:</strong> Open Settings &gt; Safari &gt; Camera &gt; Allow.</p>
                       <p><strong className="text-[var(--text)]">• PC / Mac:</strong> Click the lock / tune icon on the left of your browser address bar and enable Camera.</p>
+                    </motion.div>
+                  )}
+                </div>
+              </div>
+
+              {/* Multiple file downloads */}
+              <div className="mb-8">
+                <label className="text-xs font-semibold uppercase tracking-wider mb-3 flex items-center gap-1.5" style={{ color: 'var(--text-3)' }}>
+                  <Files size={13} />
+                  Multiple File Downloads
+                </label>
+                <div
+                  className="p-3.5 rounded-xl"
+                  style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}
+                >
+                  <div className="flex gap-2" role="radiogroup" aria-label="Multiple file download mode">
+                    {[
+                      { value: 'auto', label: 'All at once' },
+                      { value: 'manual', label: 'One at a time' },
+                    ].map((opt) => {
+                      const active = (settings.multiDownloadMode || 'auto') === opt.value
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
+                          className="flex-1 px-3 py-2 rounded-xl text-xs font-semibold transition-all"
+                          style={{
+                            background: active ? 'var(--accent-soft)' : 'transparent',
+                            color: active ? 'var(--accent)' : 'var(--text-3)',
+                            border: `1px solid ${active ? 'var(--accent)' : 'var(--border)'}`,
+                          }}
+                          onClick={() => update({ multiDownloadMode: opt.value })}
+                        >
+                          {opt.label}
+                        </button>
+                      )
+                    })}
+                  </div>
+                  <p className="text-[11px] mt-2 leading-relaxed" style={{ color: 'var(--text-4)' }}>
+                    {(settings.multiDownloadMode || 'auto') === 'auto'
+                      ? 'Saves every file automatically. Your browser asks once to allow multiple downloads. Choose “Allow”.'
+                      : 'You click each file to save it. Works even if your browser blocks multiple downloads.'}
+                  </p>
+
+                  <button
+                    type="button"
+                    onClick={() => setShowDownloadGuide(!showDownloadGuide)}
+                    className="w-full pt-2 mt-2 border-t text-[11px] font-medium flex items-center justify-between transition-colors"
+                    style={{ borderColor: 'var(--border)', color: 'var(--text-3)' }}
+                  >
+                    <span className="flex items-center gap-1.5">
+                      <HelpCircle size={12} />
+                      Blocked it by mistake? Make the browser ask again
+                    </span>
+                    {showDownloadGuide ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+                  </button>
+
+                  {showDownloadGuide && (
+                    <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="mt-2 overflow-hidden">
+                      <p className="text-[11px] mb-2 leading-relaxed" style={{ color: 'var(--text-3)' }}>
+                        Once blocked, browsers don’t let websites show the prompt again. You have to re-allow it in site settings:
+                      </p>
+                      <MultiDownloadGuide />
                     </motion.div>
                   )}
                 </div>

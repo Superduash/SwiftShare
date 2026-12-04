@@ -373,6 +373,7 @@ const DEFAULT_SETTINGS = {
   autoDownload: false,
   notificationsEnabled: false,
   randomTheme: true, // Random theme on every reload by default
+  multiDownloadMode: 'auto', // 'auto' = all files at once, 'manual' = one click per file (never blocked)
 }
 export function getSettings() {
   const stored = safeGet(KEYS.SETTINGS, {})
