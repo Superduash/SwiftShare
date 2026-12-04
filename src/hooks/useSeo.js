@@ -1,44 +1,78 @@
-import { useEffect } from 'react';
+import { useEffect } from 'react'
+import { SITE } from '../content/site.js'
+import { pageFor, canonicalUrl, ogImagePath, structuredData } from '../content/pages.js'
+import { faqsFor } from '../content/faq.js'
+
+function setMeta(attr, key, content) {
+  let el = document.head.querySelector(`meta[${attr}="${key}"]`)
+  if (!el) {
+    el = document.createElement('meta')
+    el.setAttribute(attr, key)
+    document.head.appendChild(el)
+  }
+  el.setAttribute('content', content)
+}
+
+function setCanonical(href) {
+  let el = document.head.querySelector('link[rel="canonical"]')
+  if (!href) {
+    el?.remove()
+    return
+  }
+  if (!el) {
+    el = document.createElement('link')
+    el.setAttribute('rel', 'canonical')
+    document.head.appendChild(el)
+  }
+  el.setAttribute('href', href)
+}
+
+function setJsonLd(data) {
+  let el = document.getElementById('ld-route')
+  if (!data) {
+    el?.remove()
+    return
+  }
+  if (!el) {
+    el = document.createElement('script')
+    el.type = 'application/ld+json'
+    el.id = 'ld-route'
+    document.head.appendChild(el)
+  }
+  el.textContent = JSON.stringify(data)
+}
 
 /**
- * Lightweight SEO hook for SPA route metadata management.
- * Keeps document.title, meta description, and robots directives in sync with client navigation.
- * 
- * @param {Object} options
- * @param {string} [options.title] - Document title
- * @param {string} [options.description] - Meta description
- * @param {boolean} [options.noindex] - Whether to set noindex, nofollow
+ * Keeps the document head in step with SPA navigation: title, description,
+ * robots, canonical, Open Graph, Twitter and the route's JSON-LD.
+ * Pass `path` for registered pages (src/content/pages.js) and their values are
+ * used; title/description override them. The same values are written into the
+ * prerendered HTML at build time, so crawlers and the client agree.
  */
-export function useSeo({ title, description, noindex = false } = {}) {
+export function useSeo({ path, title, description, noindex = false } = {}) {
   useEffect(() => {
-    // 1. Title
-    if (title) {
-      document.title = title.includes('SwiftShare') ? title : `${title} | SwiftShare`;
-    }
+    const page = path ? pageFor(path) : null
+    const finalTitle = title || page?.title || SITE.name
+    const finalDescription = description || page?.description || SITE.summary
+    document.title = finalTitle.includes(SITE.name) ? finalTitle : `${finalTitle} | ${SITE.name}`
+    setMeta('name', 'description', finalDescription)
+    setMeta('name', 'robots', noindex ? 'noindex, nofollow, noarchive' : 'index, follow, max-image-preview:large')
 
-    // 2. Meta description
-    if (description) {
-      let metaDesc = document.querySelector('meta[name="description"]');
-      if (!metaDesc) {
-        metaDesc = document.createElement('meta');
-        metaDesc.setAttribute('name', 'description');
-        document.head.appendChild(metaDesc);
-      }
-      metaDesc.setAttribute('content', description);
-    }
-
-    // 3. Robots directive
-    let metaRobots = document.querySelector('meta[name="robots"]');
-    if (!metaRobots) {
-      metaRobots = document.createElement('meta');
-      metaRobots.setAttribute('name', 'robots');
-      document.head.appendChild(metaRobots);
-    }
-
-    if (noindex) {
-      metaRobots.setAttribute('content', 'noindex, nofollow, noarchive');
+    if (page && !noindex) {
+      const url = canonicalUrl(page.path)
+      const image = `${SITE.url}${ogImagePath(page)}`
+      setCanonical(url)
+      setMeta('property', 'og:title', finalTitle)
+      setMeta('property', 'og:description', finalDescription)
+      setMeta('property', 'og:url', url)
+      setMeta('property', 'og:image', image)
+      setMeta('name', 'twitter:title', finalTitle)
+      setMeta('name', 'twitter:description', finalDescription)
+      setMeta('name', 'twitter:image', image)
+      setJsonLd(structuredData(page, { faqs: faqsFor(page.faq) }))
     } else {
-      metaRobots.setAttribute('content', 'index, follow, max-image-preview:large');
+      setCanonical(noindex ? null : `${SITE.url}${window.location.pathname}`)
+      setJsonLd(null)
     }
-  }, [title, description, noindex]);
+  }, [path, title, description, noindex])
 }

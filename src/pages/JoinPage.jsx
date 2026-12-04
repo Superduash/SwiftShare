@@ -264,11 +264,7 @@ export default function JoinPage() {
     }
   }
 
-  useSeo({
-    title: 'Receive a File — SwiftShare',
-    description: 'Enter a 6-digit code or scan a QR code to instantly receive files and text shared with you. No sign-up required.',
-    noindex: false,
-  })
+  useSeo({ path: '/join' })
 
   return (
     <div className="min-h-screen flex flex-col justify-between">
@@ -282,10 +278,10 @@ export default function JoinPage() {
             transition={{ duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] }}
           >
             <h1 className="font-display font-extrabold text-3xl sm:text-4xl mb-2" style={{ color: 'var(--text)' }}>
-              Receive a file
+              Receive files
             </h1>
             <p className="text-sm sm:text-base" style={{ color: 'var(--text-3)' }}>
-              Enter the 6-digit code or select an active transfer on your local network
+              Type the 6-digit code you were given, or open a transfer sent from your network.
             </p>
           </motion.div>
 
@@ -297,8 +293,8 @@ export default function JoinPage() {
             transition={{ delay: 0.08 }}
           >
             <div className="text-center mb-5">
-              <span className="text-xs font-semibold uppercase tracking-wider block" style={{ color: 'var(--text-3)' }}>
-                Enter 6-digit Code
+              <span className="text-sm font-semibold block" style={{ color: 'var(--text-2)' }}>
+                6-digit code
               </span>
             </div>
 
@@ -340,7 +336,7 @@ export default function JoinPage() {
 
             {/* Code hint */}
             <p className="text-center text-xs mb-6" style={{ color: 'var(--text-4)' }}>
-              Enter the 6-digit number, or paste any share code
+              You can also paste the code or the whole link
             </p>
 
             {/* Error */}

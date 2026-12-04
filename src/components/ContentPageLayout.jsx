@@ -1,99 +1,98 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, Zap, Download } from 'lucide-react'
+import { Upload, Download, ChevronRight } from 'lucide-react'
 import { useSeo } from '../hooks/useSeo'
+import { pageFor } from '../content/pages.js'
 import Footer from './Footer'
+import FaqAccordion from './ui/FaqAccordion'
 
-export default function ContentPageLayout({
-  title,
-  seoTitle,
-  description,
-  badge = 'Guide & Overview',
-  badgeColor = 'var(--accent)',
-  children,
-}) {
-  useSeo({
-    title: seoTitle || title,
-    description,
-    noindex: false,
-  })
+function formatDate(iso) {
+  const date = new Date(`${iso}T00:00:00Z`)
+  return Number.isNaN(date.getTime())
+    ? iso
+    : date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+}
+
+// Layout for public content pages. Title, lead and dates come from
+// src/content/pages.js (pass `path`); title/description props still work for
+// pages that are not registered. Everything here must stay SSR-safe: it is
+// rendered to static HTML at build time.
+export default function ContentPageLayout({ path, title, description, lead, faqs, faqTitle = 'Questions', cta = true, children }) {
+  const page = path ? pageFor(path) : null
+  const heading = page?.h1 || title
+  const intro = lead ?? page?.description ?? description
+
+  useSeo({ path, title: page ? undefined : title, description: page ? undefined : description })
+
+  const crumbs = [{ to: '/', label: 'Home' }]
+  if (page?.kind === 'guide') crumbs.push({ to: '/guides', label: 'Guides' })
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: 'var(--bg)' }}>
-      <main className="app-main-offset flex-1">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
-          
-          {/* Breadcrumb / Back Link */}
-          <div className="mb-6">
-            <Link
-              to="/"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg transition-all hover:border-[var(--accent)] hover:text-[var(--text)] active:scale-[0.98]"
-              style={{ background: 'var(--bg-elevated)', color: 'var(--text-2)', border: '1px solid var(--border)' }}
-            >
-              <ArrowLeft size={13} />
-              <span>Back to SwiftShare</span>
-            </Link>
-          </div>
+      <main id="main" className="app-main-offset flex-1">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+          <nav aria-label="Breadcrumb" className="mb-6 text-sm">
+            <ol className="flex flex-wrap items-center gap-1" style={{ color: 'var(--text-3)' }}>
+              {crumbs.map((crumb) => (
+                <li key={crumb.to} className="flex items-center gap-1">
+                  <Link to={crumb.to} className="hover:underline">{crumb.label}</Link>
+                  <ChevronRight size={14} aria-hidden="true" />
+                </li>
+              ))}
+              <li aria-current="page" style={{ color: 'var(--text-2)' }}>{page?.breadcrumb || heading}</li>
+            </ol>
+          </nav>
 
-          {/* Header */}
-          <header className="mb-10 text-left">
-            {badge && (
-              <span
-                className="inline-block text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-3 shadow-sm"
-                style={{ background: 'var(--accent-soft)', color: badgeColor }}
-              >
-                {badge}
-              </span>
-            )}
-            <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight mb-4" style={{ color: 'var(--text)', lineHeight: 1.2 }}>
-              {title}
+          <header className="mb-10">
+            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mb-4" style={{ color: 'var(--text)', lineHeight: 1.2 }}>
+              {heading}
             </h1>
-            <p className="text-sm sm:text-base leading-relaxed max-w-2xl" style={{ color: 'var(--text-2)' }}>
-              {description}
-            </p>
+            {intro && (
+              <p className="text-base sm:text-lg leading-relaxed" style={{ color: 'var(--text-2)' }}>
+                {intro}
+              </p>
+            )}
+            {page?.updated && (
+              <p className="mt-3 text-sm" style={{ color: 'var(--text-3)' }}>
+                Updated <time dateTime={page.updated}>{formatDate(page.updated)}</time>
+              </p>
+            )}
           </header>
 
-          {/* Main Content Body */}
-          <article
-            className="space-y-8 text-sm sm:text-base leading-relaxed"
-            style={{ color: 'var(--text)' }}
-          >
+          <article className="content-prose space-y-8 text-base leading-relaxed" style={{ color: 'var(--text)' }}>
             {children}
 
-            {/* Quick Action CTA Banner */}
-            <div
-              className="mt-12 p-6 sm:p-8 rounded-2xl border flex flex-col sm:flex-row items-center justify-between gap-6 transition-all duration-200 hover:border-[var(--accent)] shadow-sm"
+            {faqs?.length > 0 && (
+              <section aria-labelledby="page-faq">
+                <h2 id="page-faq" className="text-xl font-bold mb-4">{faqTitle}</h2>
+                <FaqAccordion items={faqs} />
+              </section>
+            )}
+          </article>
+
+          {cta && (
+            <aside
+              className="mt-12 p-6 rounded-2xl border flex flex-col sm:flex-row items-center justify-between gap-5"
               style={{ background: 'var(--bg-elevated)', borderColor: 'var(--border)' }}
             >
               <div className="text-center sm:text-left">
-                <h3 className="text-lg font-bold mb-1" style={{ color: 'var(--text)' }}>
-                  Ready to send files instantly?
-                </h3>
-                <p className="text-xs sm:text-sm" style={{ color: 'var(--text-3)' }}>
-                  No accounts, no email, no app installs. Drop your file and get a 6-digit code.
-                </p>
+                <h2 className="text-lg font-bold mb-1" style={{ color: 'var(--text)' }}>Send a file now</h2>
+                <p className="text-sm" style={{ color: 'var(--text-3)' }}>It takes about 10 seconds. No account, nothing to install.</p>
               </div>
               <div className="flex items-center gap-3 w-full sm:w-auto">
-                <Link
-                  to="/"
-                  className="btn-primary w-full sm:w-auto inline-flex items-center justify-center gap-2 py-2.5 px-5 text-sm font-semibold whitespace-nowrap shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all"
-                >
-                  <Zap size={16} />
-                  <span>Send Files</span>
+                <Link to="/" className="btn-primary w-full sm:w-auto inline-flex items-center justify-center gap-2 py-2.5 px-5 text-sm font-semibold whitespace-nowrap">
+                  <Upload size={16} aria-hidden="true" />
+                  <span>Send</span>
                 </Link>
-                <Link
-                  to="/join"
-                  className="btn-secondary w-full sm:w-auto inline-flex items-center justify-center gap-2 py-2.5 px-4 text-sm font-semibold whitespace-nowrap hover:scale-[1.02] active:scale-[0.98] transition-all"
-                >
-                  <Download size={16} />
+                <Link to="/join" className="btn-secondary w-full sm:w-auto inline-flex items-center justify-center gap-2 py-2.5 px-5 text-sm font-semibold whitespace-nowrap">
+                  <Download size={16} aria-hidden="true" />
                   <span>Receive</span>
                 </Link>
               </div>
-            </div>
-          </article>
+            </aside>
+          )}
         </div>
       </main>
-
       <Footer />
     </div>
   )

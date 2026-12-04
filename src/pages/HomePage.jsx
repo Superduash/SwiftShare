@@ -26,6 +26,8 @@ import ContextMenu from '../components/ContextMenu'
 import { copyFileToClipboard, isImageFile, isTextFile } from '../utils/clipboard'
 import { useSeo } from '../hooks/useSeo'
 import Footer from '../components/Footer'
+import HomeHero from '../components/home/HomeHero'
+import HomeSections from '../components/home/HomeSections'
 
 const ShareTextModal = lazy(() => import('../components/ShareTextModal').catch(() => ({ default: () => null })))
 const BLOCKED_EXTS = new Set(['.exe', '.bat', '.sh', '.cmd', '.msi', '.scr', '.com', '.vbs', '.ps1', '.jar'])
@@ -33,12 +35,12 @@ const MAX_SIZE = 100 * 1024 * 1024 // 100MB total across all files
 const MAX_FILES = 10
 
 const FEATURES = [
-  { icon: Shield, title: 'No Sign-Up', desc: 'Share without accounts' },
-  { icon: Clock, title: 'Self-Destruct', desc: 'Gone when the timer ends' },
-  { icon: Flame, title: 'Burn Mode', desc: 'Vanishes after one grab' },
-  { icon: QrCode, title: 'QR Codes', desc: 'Point, scan, done' },
-  { icon: Zap, title: 'Live Updates', desc: 'Real-time progress' },
-  { icon: ShieldCheck, title: 'Secure Transfer', desc: 'Encrypted HTTPS delivery' },
+  { icon: Shield, title: 'No account', desc: 'Neither side signs up' },
+  { icon: Clock, title: 'Deletes itself', desc: 'After 10 min, 1 h or 5 h' },
+  { icon: Flame, title: 'One-time access', desc: 'Burn after the first download' },
+  { icon: QrCode, title: 'QR code', desc: 'Scan it with a phone camera' },
+  { icon: Zap, title: 'Live status', desc: 'See views and downloads' },
+  { icon: ShieldCheck, title: 'Encrypted in transit', desc: 'TLS, not end-to-end' },
 ]
 
 export default function HomePage() {
@@ -101,7 +103,6 @@ export default function HomePage() {
   const [pastedText, setPastedText] = useState('')
   const [showPasteConfirm, setShowPasteConfirm] = useState(false)
   const [contextMenu, setContextMenu] = useState({ open: false, x: 0, y: 0, index: null })
-  const [openFaqIndex, setOpenFaqIndex] = useState(null)
   const fileInputRef = useRef(null)
   const uploadHandledRef = useRef(false)
   const uploadAbortRef = useRef(null)
@@ -682,10 +683,7 @@ export default function HomePage() {
 
   const hasFiles = files.length > 0
 
-  useSeo({
-    title: 'SwiftShare - Free Online Clipboard & File Transfer (No Sign-up)',
-    description: 'Free online clipboard and cross-device file transfer without sign-up. Share text, files and photos between phone and PC with a 6-digit code or instant QR.',
-  })
+  useSeo({ path: '/' })
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -697,21 +695,7 @@ export default function HomePage() {
 
             {/* ═══ LEFT: Upload Zone (60%) ═══ */}
             <div className="lg:col-span-3">
-              {/* Hero text */}
-              <motion.div
-                className="mb-5"
-                initial={{ y: 14 }}
-                animate={{ y: 0 }}
-                transition={{ duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] }}
-              >
-                <h1 className="font-display font-extrabold text-3xl sm:text-4xl lg:text-5xl leading-tight mb-2" style={{ color: 'var(--text)' }}>
-                  Online Clipboard &amp;<br />
-                  <span style={{ color: 'var(--accent)' }}>Instant File Transfer</span>
-                </h1>
-                <p className="text-base sm:text-lg" style={{ color: 'var(--text-3)' }}>
-                  Copy-paste text and send files across any phone, PC, or tablet with a 6-digit code or QR scan. No accounts needed.
-                </p>
-              </motion.div>
+              <HomeHero />
 
               {/* Paste Confirm */}
               <AnimatePresence>
@@ -1216,13 +1200,8 @@ export default function HomePage() {
                     <Clipboard size={18} style={{ color: 'var(--accent)' }} />
                   </div>
                   <div className="flex-1 text-left">
-                    <p className="text-sm font-bold flex items-center gap-2" style={{ color: 'var(--text)' }}>
-                      Receive a file
-                      <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded-md" style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}>
-                        Got a code?
-                      </span>
-                    </p>
-                    <p className="text-xs" style={{ color: 'var(--text-3)' }}>Enter a 6-digit code to grab your file</p>
+                    <p className="text-sm font-bold" style={{ color: 'var(--text)' }}>Receive a file</p>
+                    <p className="text-xs" style={{ color: 'var(--text-3)' }}>Have a code? Enter it to open the transfer</p>
                   </div>
                   <ArrowRight size={16} className="opacity-70 group-hover:opacity-100 group-hover:translate-x-1 transition-all" style={{ color: 'var(--accent)' }} />
                 </button>
@@ -1234,7 +1213,7 @@ export default function HomePage() {
                 animate={{ y: 0 }}
                 transition={{ delay: 0.2 }}
               >
-                <h3 className="text-xs font-semibold uppercase tracking-wider mb-3" style={{ color: 'var(--text-4)' }}>Why SwiftShare</h3>
+                <h2 className="text-sm font-semibold mb-3" style={{ color: 'var(--text-2)' }}>What you get</h2>
                 <div className="grid grid-cols-2 gap-2">
                   {FEATURES.map(({ icon: Icon, title, desc }, idx) => (
                     <motion.div
@@ -1255,203 +1234,10 @@ export default function HomePage() {
               {/* Recent Transfers */}
               <RecentTransfers />
 
-              {/* How it works */}
-              <motion.div
-                className="surface-card p-5"
-                initial={{ y: 10 }}
-                animate={{ y: 0 }}
-                transition={{ delay: 0.3 }}
-              >
-                <h3 className="text-xs font-semibold uppercase tracking-wider mb-4" style={{ color: 'var(--text-4)' }}>How it works</h3>
-                <div className="space-y-4">
-                  {[
-                    { step: '1', label: 'Drop your file', desc: 'Drag, drop, or paste — that\'s it' },
-                    { step: '2', label: 'Share the code', desc: 'Send the 6-digit code or scan the QR' },
-                    { step: '3', label: 'Done', desc: 'They download, then the file disappears' },
-                  ].map(({ step, label, desc }) => (
-                    <div key={step} className="flex items-start gap-3">
-                      <div
-                        className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 font-display font-bold text-xs"
-                        style={{ background: 'var(--accent)', color: 'var(--accent-contrast)' }}
-                      >
-                        {step}
-                      </div>
-                      <div>
-                        <p className="text-sm font-semibold" style={{ color: 'var(--text)' }}>{label}</p>
-                        <p className="text-xs" style={{ color: 'var(--text-4)' }}>{desc}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </motion.div>
             </div>
           </div>
 
-          {/* ═══ BELOW THE FOLD: Crawlable Explainer & FAQ ═══ */}
-          <section className="mt-16 pt-12 border-t" style={{ borderColor: 'var(--border)' }}>
-            <div className="max-w-4xl mx-auto space-y-12">
-              
-              {/* What it is */}
-              <div className="text-center space-y-3">
-                <span className="text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full inline-block" style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}>
-                  Free Universal Clipboard &amp; File Transfer
-                </span>
-                <h2 className="text-2xl sm:text-3xl font-extrabold" style={{ color: 'var(--text)' }}>
-                  What is SwiftShare?
-                </h2>
-                <p className="text-sm sm:text-base leading-relaxed max-w-2xl mx-auto" style={{ color: 'var(--text-2)' }}>
-                  SwiftShare is a browser-based, zero-friction online clipboard and ephemeral file sharing tool. It enables seamless copy-paste syncing and transfer of text snippets, photos, videos, and documents between phones, laptops, and workstations with zero sign-up, zero logins, and zero software installs.
-                </p>
-              </div>
-
-              {/* How it works in 3 steps */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                {[
-                  {
-                    step: '1',
-                    title: '1. Drop or Paste',
-                    desc: 'Drop files up to 100 MB or paste text snippets into the online clipboard directly from your browser.'
-                  },
-                  {
-                    step: '2',
-                    title: '2. Share 6-Digit Code',
-                    desc: 'Share your simple 6-digit numeric code or let nearby devices scan your instant QR code.'
-                  },
-                  {
-                    step: '3',
-                    title: '3. Grab & Self-Destruct',
-                    desc: 'The receiver downloads the files or copies the snippet, and data is automatically purged when the timer expires.'
-                  }
-                ].map((item, idx) => (
-                  <div
-                    key={idx}
-                    className="surface-card p-5 text-center transition-all duration-200 hover:border-[var(--accent)] hover:-translate-y-1"
-                  >
-                    <div
-                      className="w-10 h-10 rounded-xl flex items-center justify-center mx-auto mb-3 font-display font-bold text-sm shadow-sm"
-                      style={{ background: 'var(--accent)', color: 'var(--accent-contrast)' }}
-                    >
-                      {item.step}
-                    </div>
-                    <h3 className="font-bold text-sm mb-1.5" style={{ color: 'var(--text)' }}>{item.title}</h3>
-                    <p className="text-xs leading-relaxed" style={{ color: 'var(--text-3)' }}>
-                      {item.desc}
-                    </p>
-                  </div>
-                ))}
-              </div>
-
-              {/* Privacy & Auto-Delete */}
-              <div
-                className="surface-card-flat p-6 rounded-2xl flex flex-col sm:flex-row items-center gap-5 border transition-all duration-200 hover:border-[var(--accent)] hover:-translate-y-0.5"
-                style={{ borderColor: 'var(--border)' }}
-              >
-                <div className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 shadow-sm" style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}>
-                  <ShieldCheck size={26} />
-                </div>
-                <div className="flex-1 text-center sm:text-left">
-                  <h3 className="text-base font-bold mb-1" style={{ color: 'var(--text)' }}>
-                    Private, Encrypted &amp; Auto-Purged
-                  </h3>
-                  <p className="text-xs sm:text-sm leading-relaxed" style={{ color: 'var(--text-3)' }}>
-                    All transfers travel over TLS 1.3 encryption. Files and clipboard history self-destruct once their session timer ends. For maximum privacy, enable Burn Mode to delete files immediately upon download.
-                  </p>
-                </div>
-              </div>
-
-              {/* FAQ of 5 questions */}
-              <div className="space-y-4">
-                <h3
-                  className="text-xl font-bold text-center mb-6"
-                  style={{ color: 'var(--text)' }}
-                >
-                  Frequently Asked Questions
-                </h3>
-                <div className="space-y-3">
-                  {[
-                    {
-                      q: 'How does the online clipboard work between phone and PC?',
-                      a: 'Click "Share Text", paste your note, command, or link, and click Share. You will get a 6-digit code or QR code. On your other device, visit SwiftShare, type the 6 digits or scan the QR, and click "Copy to Clipboard".',
-                    },
-                    {
-                      q: 'Do I or the receiver need an account?',
-                      a: 'No. SwiftShare never asks for an account, email, or phone number. Anyone can send or receive immediately without registration.',
-                    },
-                    {
-                      q: 'How long do transfers stay available?',
-                      a: 'By default, files and snippets expire in 60 minutes, but you can select 10 minutes, 1 hour, or up to 24 hours. Once expired, files are permanently deleted.',
-                    },
-                    {
-                      q: 'What is Burn after download mode?',
-                      a: 'When Burn mode is enabled, the transfer is permanently deleted from storage as soon as the recipient finishes downloading it.',
-                    },
-                    {
-                      q: 'What are the transfer file size limits?',
-                      a: 'You can transfer up to 10 files at a time with a total combined size of up to 100 MB per transfer session, completely free.',
-                    },
-                  ].map((faq, idx) => {
-                    const isOpen = openFaqIndex === idx
-                    return (
-                      <div
-                        key={idx}
-                        className="rounded-2xl border transition-all duration-200 overflow-hidden"
-                        style={{
-                          background: isOpen ? 'var(--bg-elevated)' : 'var(--surface)',
-                          borderColor: isOpen ? 'var(--accent)' : 'var(--border)',
-                          boxShadow: isOpen ? '0 4px 20px -2px var(--accent-soft)' : 'none',
-                        }}
-                      >
-                        <button
-                          type="button"
-                          onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                          className="w-full p-4 sm:p-5 flex items-center justify-between gap-4 text-left cursor-pointer transition-colors"
-                          style={{ touchAction: 'manipulation' }}
-                          aria-expanded={isOpen}
-                        >
-                          <span className="font-bold text-sm sm:text-base leading-snug" style={{ color: 'var(--text)' }}>
-                            {faq.q}
-                          </span>
-                          <motion.span
-                            animate={{ rotate: isOpen ? 180 : 0 }}
-                            transition={{ duration: 0.25, ease: 'easeInOut' }}
-                            className="shrink-0 w-8 h-8 rounded-full flex items-center justify-center transition-colors"
-                            style={{
-                              background: isOpen ? 'var(--accent-soft)' : 'var(--bg-sunken)',
-                              color: isOpen ? 'var(--accent)' : 'var(--text-3)',
-                            }}
-                          >
-                            <ChevronDown size={18} />
-                          </motion.span>
-                        </button>
-
-                        <AnimatePresence initial={false}>
-                          {isOpen && (
-                            <motion.div
-                              initial={{ opacity: 0, height: 0 }}
-                              animate={{ opacity: 1, height: 'auto' }}
-                              exit={{ opacity: 0, height: 0 }}
-                              transition={{ duration: 0.25, ease: [0.04, 0.62, 0.23, 0.98] }}
-                              className="overflow-hidden"
-                            >
-                              <div className="px-4 pb-4 sm:px-5 sm:pb-5 pt-0">
-                                <p
-                                  className="text-xs sm:text-sm leading-relaxed pt-3 border-t"
-                                  style={{ borderColor: 'var(--border)', color: 'var(--text-2)' }}
-                                >
-                                  {faq.a}
-                                </p>
-                              </div>
-                            </motion.div>
-                          )}
-                        </AnimatePresence>
-                      </div>
-                    )
-                  })}
-                </div>
-              </div>
-
-            </div>
-          </section>
+          <HomeSections />
         </div>
       </main>
       <Footer />

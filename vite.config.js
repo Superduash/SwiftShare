@@ -21,7 +21,7 @@ function themeRegistryPlugin(siteUrl) {
   }
 }
 
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ mode, isSsrBuild }) => {
   // Load env file based on `mode` in the current working directory.
   const env = loadEnv(mode, process.cwd(), '')
   
@@ -32,23 +32,26 @@ export default defineConfig(({ mode }) => {
   const backendTarget = (env.VITE_API_URL || 'http://localhost:3001').replace(/\/+$/, '')
   const isAnalyze = process.env.ANALYZE === 'true'
   
-  console.log('[Vite] Backend target:', backendTarget)
-  console.log('[Vite] Site URL:', siteUrl)
-  console.log('[Vite] Mode:', mode)
-  if (isAnalyze) console.log('[Vite] Bundle analysis enabled')
+  if (!isSsrBuild) {
+    console.log('[Vite] Backend target:', backendTarget)
+    console.log('[Vite] Site URL:', siteUrl)
+    console.log('[Vite] Mode:', mode)
+    if (isAnalyze) console.log('[Vite] Bundle analysis enabled')
+  }
 
   return {
     plugins: [
       react(),
       themeRegistryPlugin(siteUrl),
-      VitePWA({
+      // The SSR build (scripts/prerender.mjs) only renders HTML: no service worker.
+      !isSsrBuild && VitePWA({
         registerType: 'autoUpdate',
         injectRegister: 'auto',
         manifest: {
           id: "/",
           name: "SwiftShare",
           short_name: "SwiftShare",
-          description: "Fast, secure file sharing with temporary links and burn-after-reading mode",
+          description: "Send files and text to any device with a 6-digit code. No account, no app. Files delete themselves.",
           start_url: "/",
           display: "standalone",
           background_color: "#09090B",
@@ -101,11 +104,12 @@ export default defineConfig(({ mode }) => {
           skipWaiting: true,
           navigateFallback: '/index.html',
           navigateFallbackDenylist: [/^\/api/, /^\/socket\.io/, /^\/upload/, /^\/download/, /^\/sitemap\.xml/, /^\/robots\.txt/],
-          globIgnores: ['**/node_modules/**/*', '**/api/**/*', '**/socket.io/**/*', '**/upload/**/*', '**/download/**/*']
+          // Store screenshots and social images are never needed offline.
+          globIgnores: ['**/node_modules/**/*', '**/api/**/*', '**/socket.io/**/*', '**/upload/**/*', '**/download/**/*', '**/screenshot-*', '**/og/**', '**/og-image.*', '**/stats.html']
         }
       }),
       // Only run visualizer when ANALYZE=true is set (e.g., ANALYZE=true npm run build)
-      isAnalyze && visualizer({
+      isAnalyze && !isSsrBuild && visualizer({
         open: false, // Don't auto-open in browser (we'll review the file)
         filename: 'dist/stats.html',
         gzipSize: true,
@@ -128,16 +132,8 @@ export default defineConfig(({ mode }) => {
           secure: false,
           ws: false,
           timeout: 600000,
-          configure: (proxy, options) => {
-            proxy.on('error', (err, req, res) => {
-              console.log('[Vite] Proxy error for /api:', err.message);
-            });
-            proxy.on('proxyReq', (proxyReq, req, res) => {
-              console.log('[Vite] Proxying /api request:', req.method, req.url, '→', backendTarget);
-            });
-            proxy.on('proxyRes', (proxyRes, req, res) => {
-              console.log('[Vite] Proxy response for /api:', req.url, 'Status:', proxyRes.statusCode);
-            });
+          configure: (proxy) => {
+            proxy.on('error', (err) => console.log('[Vite] Proxy error for /api:', err.message))
           },
         },
         '/socket.io': {
@@ -146,16 +142,8 @@ export default defineConfig(({ mode }) => {
           secure: false,
           ws: true,
           timeout: 600000,
-          configure: (proxy, options) => {
-            proxy.on('error', (err, req, res) => {
-              console.log('[Vite] Proxy error for /socket.io:', err.message);
-            });
-            proxy.on('proxyReq', (proxyReq, req, res) => {
-              console.log('[Vite] Proxying /socket.io request:', req.method, req.url, '→', backendTarget);
-            });
-            proxy.on('upgrade', (req, socket, head) => {
-              console.log('[Vite] WebSocket upgrade for /socket.io');
-            });
+          configure: (proxy) => {
+            proxy.on('error', (err) => console.log('[Vite] Proxy error for /socket.io:', err.message))
           },
         },
       },
@@ -164,29 +152,9 @@ export default defineConfig(({ mode }) => {
       outDir: 'dist',
       sourcemap: false,
       target: 'es2020',
-      // Bundle splitting: pulling these heavy deps into separate chunks lets the
-      // browser cache them across deploys (only the small app chunk invalidates
-      // on most code changes), and lets HTTP/2 download them in parallel — saves
-      // ~300ms on cold loads from mobile.
-      rollupOptions: {
-        output: {
-          // Function form (rolldown / Vite 8): inspect each module's path and
-          // assign it to a named vendor chunk. Object form is not supported
-          // under rolldown.
-          manualChunks(id) {
-            if (id.includes('/src/pages/admin/') || id.includes('/src/components/admin/')) return 'admin'
-            if (!id.includes('node_modules')) return
-            if (/\/node_modules\/(react|react-dom|react-router|react-router-dom|scheduler)\//.test(id)) return 'react-vendor'
-            if (/\/node_modules\/framer-motion\//.test(id)) return 'motion'
-            if (/\/node_modules\/(socket\.io-client|engine\.io-client)\//.test(id)) return 'socket'
-            if (/\/node_modules\/(react-qr-code|qrcode)\//.test(id)) return 'qr'
-            if (/\/node_modules\/lucide-react\//.test(id)) return 'icons'
-            if (/\/node_modules\/react-hot-toast\//.test(id)) return 'toast'
-            if (/\/node_modules\/react-dropzone\//.test(id)) return 'dropzone'
-            if (/\/node_modules\/canvas-confetti\//.test(id)) return 'confetti'
-          },
-        },
-      },
+      // No manualChunks: Rolldown splits per lazy route on its own. The old
+      // function grouped shared modules into one "admin" chunk that every page
+      // preloaded.
       // Larger chunk warning threshold — react-pdf legitimately ships 700KB+ and
       // we don't want CI noise.
       chunkSizeWarningLimit: 1500,

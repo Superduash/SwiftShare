@@ -2,7 +2,6 @@ import React, { useEffect, useState, useCallback, useRef, lazy, Suspense, useMem
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Copy, Check, Share2, Clock, Trash2, MessageCircle, Mail, Maximize2, Send, QrCode, AlertTriangle, XCircle, Flame, Eye, Wifi } from 'lucide-react'
-import { Helmet } from 'react-helmet-async'
 import Spinner from '../components/Spinner'
 import { QRCode } from 'react-qr-code'
 import toast from 'react-hot-toast'
@@ -60,8 +59,8 @@ export default function SenderPage() {
   const normalizedCode = String(code || '').trim().toUpperCase()
 
   useSeo({
-    title: 'Sending Transfer',
-    description: 'Active SwiftShare transfer session.',
+    title: 'Your transfer',
+    description: 'Share the code, watch downloads and manage your transfer.',
     noindex: true,
   })
 
@@ -1282,10 +1281,6 @@ export default function SenderPage() {
 
   return (
     <div className="min-h-screen">
-      <Helmet>
-        <title>{meta?.files?.[0]?.name ? `Sharing ${meta.files[0].name}` : 'Sender Dashboard'}</title>
-        <meta name="robots" content="noindex, nofollow" />
-      </Helmet>
       <Suspense fallback={null}>
         <QRModal open={qrModal} onClose={() => setQrModal(false)} value={shareLink} code={normalizedCode} />
       </Suspense>

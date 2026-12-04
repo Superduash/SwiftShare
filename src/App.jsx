@@ -4,7 +4,6 @@ import {
   useLocation, useNavigate, useParams,
 } from 'react-router-dom'
 import { motion, MotionConfig } from 'framer-motion'
-import { HelmetProvider } from 'react-helmet-async'
 import toast, { Toaster, ToastBar, useToasterStore, resolveValue } from 'react-hot-toast'
 
 import { SocketProvider, useSocket } from './context/SocketContext'
@@ -103,6 +102,8 @@ const PrivacyPage = lazy(() => import('./pages/content/PrivacyPage'))
 const TermsPage = lazy(() => import('./pages/content/TermsPage'))
 const ReportAbusePage = lazy(() => import('./pages/content/ReportAbusePage'))
 const ChangelogPage = lazy(() => import('./pages/ChangelogPage'))
+const GuidePage = lazy(() => import('./pages/GuidePage'))
+const GuidesIndexPage = lazy(() => import('./pages/GuidesIndexPage'))
 
 import { trackPageView } from './utils/analytics'
 
@@ -190,6 +191,7 @@ function AnimatedRoutes() {
           <Route path="/sender/:code" element={<PageWrapper><SenderPage /></PageWrapper>} />
           <Route path="/join" element={<PageWrapper><JoinPage /></PageWrapper>} />
           <Route path="/g/:code" element={<LegacyShareRedirect />} />
+          <Route path="/s/:code" element={<LegacyShareRedirect />} />
           <Route path="/download/:code" element={<PageWrapper><DownloadPage /></PageWrapper>} />
           <Route path="/expired" element={<PageWrapper><ExpiredPage /></PageWrapper>} />
           
@@ -202,6 +204,10 @@ function AnimatedRoutes() {
           <Route path="/share-text-and-code-snippets" element={<PageWrapper><SnippetSharePage /></PageWrapper>} />
           <Route path="/online-clipboard" element={<PageWrapper><OnlineClipboardPage /></PageWrapper>} />
           <Route path="/airdrop-alternative" element={<PageWrapper><AirDropAlternativePage /></PageWrapper>} />
+          <Route path="/guides" element={<PageWrapper><GuidesIndexPage /></PageWrapper>} />
+          <Route path="/send/:slug" element={<PageWrapper><GuidePage /></PageWrapper>} />
+          <Route path="/alternatives/:slug" element={<PageWrapper><GuidePage /></PageWrapper>} />
+          <Route path="/use-cases/:slug" element={<PageWrapper><GuidePage /></PageWrapper>} />
           <Route path="/security" element={<PageWrapper><SecurityPage /></PageWrapper>} />
           <Route path="/faq" element={<PageWrapper><FaqPage /></PageWrapper>} />
           <Route path="/privacy" element={<PageWrapper><PrivacyPage /></PageWrapper>} />
@@ -419,7 +425,7 @@ export default function App() {
   }, [])
 
   return (
-    <HelmetProvider>
+    <>
       <MotionConfig reducedMotion={reducedMotion ? 'always' : 'never'}>
         <SocketProvider>
           <ConnectionHealthProvider>
@@ -519,6 +525,6 @@ export default function App() {
                 </ToastBar>
               )}
             </Toaster>
-    </HelmetProvider>
+    </>
   )
 }

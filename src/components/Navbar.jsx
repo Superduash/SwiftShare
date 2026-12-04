@@ -1,11 +1,13 @@
-import React, { useState, memo, useCallback, useEffect } from 'react'
+import React, { useState, memo, useCallback, useEffect, lazy, Suspense } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Settings, Zap, ArrowLeft, Sun, Moon, Keyboard, Download } from 'lucide-react'
 import { useTheme } from '../context/ThemeContext'
 import { useConnectionHealth } from '../context/ConnectionHealthContext'
-import SettingsPanel from './SettingsPanel'
-import ShortcutsOverlay from './ShortcutsOverlay'
+// Loaded on first open: keeps them out of the initial bundle (and out of the
+// prerendered HTML, which renders this navbar).
+const SettingsPanel = lazy(() => import('./SettingsPanel'))
+const ShortcutsOverlay = lazy(() => import('./ShortcutsOverlay'))
 
 const STATUS_PILL = {
   connected:    { label: 'Live',         tone: 'success', pulse: false },
@@ -52,10 +54,12 @@ function Navbar() {
   const pill = STATUS_PILL[status] || STATUS_PILL.syncing
   const tone = TONE_VARS[pill.tone] || TONE_VARS.warning
 
-  const openSettings = useCallback(() => setSettingsOpen(true), [])
+  const [settingsLoaded, setSettingsLoaded] = useState(false)
+  const [shortcutsLoaded, setShortcutsLoaded] = useState(false)
+  const openSettings = useCallback(() => { setSettingsLoaded(true); setSettingsOpen(true) }, [])
   const closeSettings = useCallback(() => setSettingsOpen(false), [])
 
-  const openShortcuts = useCallback(() => setShortcutsOpen(true), [])
+  const openShortcuts = useCallback(() => { setShortcutsLoaded(true); setShortcutsOpen(true) }, [])
   const closeShortcuts = useCallback(() => setShortcutsOpen(false), [])
 
   return (
@@ -194,8 +198,16 @@ function Navbar() {
         </div>
       </nav>
 
-      <SettingsPanel open={settingsOpen} onClose={closeSettings} />
-      <ShortcutsOverlay open={shortcutsOpen} onClose={closeShortcuts} />
+      {settingsLoaded && (
+        <Suspense fallback={null}>
+          <SettingsPanel open={settingsOpen} onClose={closeSettings} />
+        </Suspense>
+      )}
+      {shortcutsLoaded && (
+        <Suspense fallback={null}>
+          <ShortcutsOverlay open={shortcutsOpen} onClose={closeShortcuts} />
+        </Suspense>
+      )}
     </>
   )
 }

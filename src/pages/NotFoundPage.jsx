@@ -2,17 +2,14 @@ import React from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Home, ArrowRight, MapPin } from 'lucide-react'
-import { Helmet } from 'react-helmet-async'
+import { useSeo } from '../hooks/useSeo'
 
 export default function NotFoundPage() {
   const navigate = useNavigate()
+  useSeo({ title: 'Page not found', description: 'This page does not exist.', noindex: true })
 
   return (
     <div className="min-h-screen">
-      <Helmet>
-        <title>Page not found</title>
-        <meta name="robots" content="noindex, nofollow" />
-      </Helmet>
       <main className="app-main-offset">
         <div className="page-shell-narrow py-20 text-center">
           <motion.div

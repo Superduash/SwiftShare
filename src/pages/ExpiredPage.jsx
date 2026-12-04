@@ -2,7 +2,7 @@ import React, { useState, useRef } from 'react'
 import { useSearchParams, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Clock, Flame, FileQuestion, Home, ArrowRight, Search } from 'lucide-react'
-import { Helmet } from 'react-helmet-async'
+import { useSeo } from '../hooks/useSeo'
 
 const CODE_LENGTH = 6
 const VALID_CODE_CHARS = /[0-9A-Z]/
@@ -69,13 +69,10 @@ export default function ExpiredPage() {
   }
 
   const Icon = state.icon
+  useSeo({ title: state.title.replace(/[^\x20-\x7E\u00A0-\u024F]/g, '').trim() || 'Transfer unavailable', description: 'This transfer is no longer available.', noindex: true })
 
   return (
     <div className="min-h-screen">
-      <Helmet>
-        <title>{state.title.replace(/[\u2700-\u27BF]|[\uE000-\uF8FF]|\uD83C[\uDC00-\uDFFF]|\uD83D[\uDC00-\uDFFF]|[\u2011-\u26FF]|\uD83E[\uDD10-\uDDFF]/g, '').trim()}</title>
-        <meta name="robots" content="noindex, nofollow" />
-      </Helmet>
       <main className="app-main-offset">
         <div className="page-shell-narrow py-20 text-center">
           <motion.div
