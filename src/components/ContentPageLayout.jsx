@@ -1,7 +1,6 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
-import { motion } from 'framer-motion'
-import { ArrowLeft, ArrowRight, Zap, Download } from 'lucide-react'
+import { ArrowLeft, Zap, Download } from 'lucide-react'
 import { useSeo } from '../hooks/useSeo'
 import Footer from './Footer'
 

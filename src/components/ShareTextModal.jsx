@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback, memo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { X, FileText, Lock, Eye, EyeOff, Flame, Clock, Copy, Check } from 'lucide-react'
+import { X, FileText, Lock, Eye, EyeOff, Flame } from 'lucide-react'
 import toast from 'react-hot-toast'
 import Spinner from './Spinner'
 import { getSettings } from '../utils/storage'

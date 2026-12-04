@@ -1,20 +1,7 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
 import ContentPageLayout from '../../components/ContentPageLayout'
-import {
-  ClipboardCopy,
-  Smartphone,
-  Monitor,
-  Zap,
-  Shield,
-  Clock,
-  ArrowRight,
-  QrCode,
-  Flame,
-  CheckCircle2,
-  Lock,
-  Globe
-} from 'lucide-react'
+import { ClipboardCopy, Smartphone, Monitor, Zap, Clock, ArrowRight, Flame, Lock, Globe } from 'lucide-react'
 
 export default function OnlineClipboardPage() {
   return (

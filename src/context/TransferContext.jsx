@@ -12,7 +12,6 @@ const INITIAL_STATE = {
 export function TransferProvider({ children }) {
   const [uploadState, setUploadState] = useState(INITIAL_STATE)
   const [uploadData, setUploadData] = useState(null)
-  const [aiData, setAiData] = useState(null)
 
   const startUpload = useCallback(() => {
     setUploadState({ ...INITIAL_STATE, status: 'uploading' })
@@ -29,14 +28,13 @@ export function TransferProvider({ children }) {
   const clearTransfer = useCallback(() => {
     setUploadState(INITIAL_STATE)
     setUploadData(null)
-    setAiData(null)
   }, [])
 
   // Memoize context value to prevent unnecessary re-renders
   const contextValue = useMemo(() => ({
-    uploadState, uploadData, setUploadData, aiData, setAiData,
+    uploadState, uploadData, setUploadData,
     startUpload, setUploadProgress, setError, clearTransfer,
-  }), [uploadState, uploadData, aiData, startUpload, setUploadProgress, setError, clearTransfer])
+  }), [uploadState, uploadData, startUpload, setUploadProgress, setError, clearTransfer])
 
   return (
     <TransferContext.Provider value={contextValue}>

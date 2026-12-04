@@ -1,5 +1,5 @@
 import React from 'react'
-import { Sparkles, Palette, Camera, CheckCircle2, Zap, Shield, Smartphone, Wifi, BarChart3, Clock, Lock, Layers, Globe, Radio } from 'lucide-react'
+import { Palette, Camera, CheckCircle2 } from 'lucide-react'
 import ContentPageLayout from '../components/ContentPageLayout'
 
 export default function ChangelogPage() {

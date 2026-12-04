@@ -1,10 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import {
-  LayoutDashboard, TrendingUp, ArrowLeftRight, Radio,
-  Server, Shield, LogOut, RefreshCw, Sparkles, ChevronDown,
-  Clock, ShieldAlert, Zap, Palette, Check
-} from 'lucide-react'
+import { LayoutDashboard, TrendingUp, ArrowLeftRight, Radio, Server, Shield, LogOut, RefreshCw, Sparkles, ChevronDown, ShieldAlert, Zap, Palette, Check } from 'lucide-react'
 import toast from 'react-hot-toast'
 
 import OverviewPanel from '../../components/admin/OverviewPanel'

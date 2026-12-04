@@ -1,17 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import registry from './theme-registry.json'
-import {
-  validateRegistry,
-  resolveInitial,
-  toggleMode,
-  pickManual,
-  setRandom,
-  shuffle,
-  repair,
-  migrateLegacy,
-  getThemeById,
-  getThemesByMode,
-} from './themeEngine.js'
+import { validateRegistry, resolveInitial, toggleMode, pickManual, setRandom, repair, migrateLegacy, getThemesByMode } from './themeEngine.js'
 
 function makePseudoRng(seed = 123456789) {
   let s = seed

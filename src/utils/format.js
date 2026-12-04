@@ -36,13 +36,6 @@ export function timeAgo(dateString) {
   return `${Math.floor(diff / 86400)}d ago`
 }
 
-export function formatRelativeExpiry(expiresAt) {
-  if (!expiresAt) return 'Unknown'
-  const diff = (new Date(expiresAt).getTime() - Date.now()) / 1000
-  if (diff <= 0) return 'Expired'
-  return `${formatTimeWords(diff)} left`
-}
-
 export function formatRelativeAdded(createdAt) {
   if (!createdAt) return 'just now'
   const time = new Date(createdAt).getTime()
@@ -63,8 +56,3 @@ export function formatSpeed(bytesPerSecond) {
   return `${formatBytes(bps)}/s`
 }
 
-export function expiryLabel(minutes) {
-  if (minutes <= 10) return '10 min'
-  if (minutes <= 60) return '1 hour'
-  return '5 hours'
-}

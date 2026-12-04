@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import ContentPageLayout from '../../components/ContentPageLayout'
-import { AlertTriangle, Send, CheckCircle2, ShieldAlert } from 'lucide-react'
+import { Send, CheckCircle2 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import axios from 'axios'
 

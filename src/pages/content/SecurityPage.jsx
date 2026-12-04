@@ -1,7 +1,6 @@
 import React from 'react'
-import { motion } from 'framer-motion'
 import ContentPageLayout from '../../components/ContentPageLayout'
-import { ShieldCheck, Lock, Key, Clock, Ban, Server, AlertTriangle } from 'lucide-react'
+import { ShieldCheck, Lock, Key, Clock, Ban, AlertTriangle } from 'lucide-react'
 
 export default function SecurityPage() {
   return (

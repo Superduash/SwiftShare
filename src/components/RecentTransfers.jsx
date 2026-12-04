@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback, memo, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Clock, ArrowRight, Trash2, FileText, X, AlertTriangle, ArrowUpFromLine } from 'lucide-react'
+import { Clock, ArrowRight, Trash2, FileText, X, ArrowUpFromLine } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import {
   getRecentTransfers,

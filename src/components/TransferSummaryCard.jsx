@@ -1,14 +1,19 @@
 import React, { useState } from 'react'
 import { motion } from 'framer-motion'
-import { Clock, Shield, Link, Copy, Eye, EyeOff, Download, CheckCircle2, Check } from 'lucide-react'
+import { Clock, Shield, Link, Copy, Eye, EyeOff, CheckCircle2, Check } from 'lucide-react'
 import { formatBytes } from '../utils/format'
+import { getSenderPassword } from '../utils/passwordSession'
 
 export default function TransferSummaryCard({ meta, url, onCopy }) {
-  if (!meta) return null
-
   const [copied, setCopied] = useState(false)
   const [copiedPw, setCopiedPw] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
+
+  if (!meta) return null
+
+  // Older versions kept the password in the saved transfer; new ones keep it
+  // in this tab only.
+  const senderPassword = meta.plaintextPassword || getSenderPassword(meta.code)
 
   const fileCount = Array.isArray(meta.files) ? meta.files.length : 0
   const isTextShare = fileCount === 1 && meta.files[0]?.name?.endsWith('.txt')
@@ -60,12 +65,12 @@ export default function TransferSummaryCard({ meta, url, onCopy }) {
         </div>
       </div>
 
-      {meta.passwordProtected && meta.plaintextPassword && (
+      {meta.passwordProtected && senderPassword && (
         <div className="mb-5 p-3 rounded-xl border border-dashed flex items-center justify-between" style={{ borderColor: 'var(--border)', background: 'var(--bg-sunken)' }}>
           <div>
             <div className="text-[10px] font-semibold uppercase tracking-wider mb-1" style={{ color: 'var(--text-4)' }}>Transfer Password</div>
             <div className="text-sm font-mono" style={{ color: 'var(--text)' }}>
-              {showPassword ? meta.plaintextPassword : '••••••••'}
+              {showPassword ? senderPassword : '••••••••'}
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -79,7 +84,7 @@ export default function TransferSummaryCard({ meta, url, onCopy }) {
             <button
               onClick={() => {
                 import('../utils/clipboard').then(({ copyToClipboard }) => {
-                  copyToClipboard(meta.plaintextPassword).then(success => {
+                  copyToClipboard(senderPassword).then(success => {
                     if (success) {
                       setCopiedPw(true)
                       setTimeout(() => setCopiedPw(false), 2000)

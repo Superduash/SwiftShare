@@ -1,23 +1,14 @@
 import React, { useEffect, useState, useCallback, useRef, lazy, Suspense, useMemo } from 'react'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import {
-  Copy, Check, Share2, Clock, Trash2,
-  MessageCircle, Mail, Maximize2, Send,
-  QrCode, AlertTriangle,
-  XCircle, Flame, Download, Eye, Wifi
-} from 'lucide-react'
+import { Copy, Check, Share2, Clock, Trash2, MessageCircle, Mail, Maximize2, Send, QrCode, AlertTriangle, XCircle, Flame, Eye, Wifi } from 'lucide-react'
 import { Helmet } from 'react-helmet-async'
 import Spinner from '../components/Spinner'
 import { QRCode } from 'react-qr-code'
 import toast from 'react-hot-toast'
 
 import { useSocket } from '../context/SocketContext'
-import {
-  extendTransfer, deleteTransfer, downloadSingleFile, verifyPassword, getTextContent,
-  verifyOwnership, getFileMetadata, getTransferActivity, getTransferStatus, updateTransferNearby,
-  previewUrl
-} from '../services/api'
+import { extendTransfer, deleteTransfer, downloadSingleFile, getTextContent, verifyOwnership, getFileMetadata, getTransferActivity, getTransferStatus, updateTransferNearby, previewUrl } from '../services/api'
 import {
   getCachedTransfer,
   saveCachedTransfer,
@@ -32,7 +23,6 @@ import StatusBanner from '../components/StatusBanner'
 import CountdownRing from '../components/CountdownRing'
 import FileCard from '../components/FileCard'
 import ActivityLog from '../components/ActivityLog'
-import ProgressBar from '../components/ProgressBar'
 import ErrorState from '../components/ErrorState'
 import SharedTextDisplay from '../components/SharedTextDisplay'
 import ContextMenu from '../components/ContextMenu'

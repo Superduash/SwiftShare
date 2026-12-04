@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { AlertTriangle, Download, ExternalLink, FileText, Lock, X } from 'lucide-react'
-import toast from 'react-hot-toast'
 
 import { previewUrl } from '../services/api'
 import { getPreviewType } from '../utils/preview'
@@ -164,32 +163,10 @@ export default function FilePreviewModal({ open, onClose, file, code, fileIndex,
     const codeName = codeNames[errCode] || 'UNKNOWN'
     const detail = errCode ? `ERR_${codeName} (code ${errCode})` : 'unknown error'
 
-    console.error('[SwiftShare Preview] Media error', {
-      file: file?.name,
-      mime: file?.mimeType || file?.type,
-      src: mediaSrc,
-      errorCode: errCode,
-      errorName: codeName,
-      errorMessage: errMsg,
-      readyState: media?.readyState,
-      networkState: media?.networkState,
-      currentSrc: media?.currentSrc,
-    })
-
-    // HEAD probe for debugging
-    fetch(mediaSrc, { method: 'HEAD' })
-      .then(r => {
-        const ct = r.headers.get('content-type')
-        const acao = r.headers.get('access-control-allow-origin')
-        const acceptRanges = r.headers.get('accept-ranges')
-        const contentLength = r.headers.get('content-length')
-        console.error(`[SwiftShare Preview] URL probe → ${r.status} ${r.statusText} | content-type: ${ct} | ACAO: ${acao} | accept-ranges: ${acceptRanges} | content-length: ${contentLength}`)
-        
-        if (r.ok && errCode === 4) {
-          console.error('[SwiftShare Preview] HEAD succeeded but media failed - likely codec/format issue or CORS')
-        }
-      })
-      .catch(e => console.error('[SwiftShare Preview] URL probe failed:', e.message))
+    if (import.meta.env.DEV) {
+      // The URL is left out: it can carry a download ticket.
+      console.warn('[SwiftShare Preview] Media error', { file: file?.name, errorName: codeName, errorMessage: errMsg })
+    }
 
     // 800ms debounce - if error persists, show UI
     mediaErrorTimer.current = setTimeout(() => {

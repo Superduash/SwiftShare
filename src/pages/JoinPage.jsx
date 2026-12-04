@@ -1,12 +1,10 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { motion, useAnimate } from 'framer-motion'
-import { ArrowRight, Loader2, QrCode } from 'lucide-react'
-import { Helmet } from 'react-helmet-async'
+import { ArrowRight, QrCode } from 'lucide-react'
 import Spinner from '../components/Spinner'
 
 import { getFileMetadataOutcome } from '../services/api'
-import Navbar from '../components/Navbar'
 import NearbyDevices from '../components/NearbyDevices'
 import ErrorState from '../components/ErrorState'
 import QRScannerModal from '../components/QRScannerModal'

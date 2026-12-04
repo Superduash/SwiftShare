@@ -1,9 +1,6 @@
 import React, { useState, useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import {
-  Shield, ShieldCheck, ShieldAlert, X, Copy, Check, QrCode, Key,
-  Download, RefreshCw, AlertTriangle, Lock
-} from 'lucide-react'
+import { motion } from 'framer-motion'
+import { Shield, ShieldCheck, ShieldAlert, X, Copy, Check, QrCode, Key, Download, RefreshCw, AlertTriangle } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { fetch2FAStatus, setup2FA, verify2FA, disable2FA } from '../../services/adminApi'
 
@@ -21,6 +18,7 @@ export default function TwoFactorModal({ isOpen, onClose, onStatusChange }) {
   const [disablePassword, setDisablePassword] = useState('')
   const [disableCode, setDisableCode] = useState('')
   const [disabling, setDisabling] = useState(false)
+  const [setupPassword, setSetupPassword] = useState('')
 
   const loadStatus = async () => {
     setLoading(true)
@@ -43,13 +41,19 @@ export default function TwoFactorModal({ isOpen, onClose, onStatusChange }) {
       setShowDisableConfirm(false)
       setDisablePassword('')
       setDisableCode('')
+      setSetupPassword('')
     }
   }, [isOpen])
 
   const handleStartSetup = async () => {
+    if (!setupPassword) {
+      toast.error('Enter the admin password first')
+      return
+    }
     setLoading(true)
     try {
-      const data = await setup2FA()
+      const data = await setup2FA(setupPassword)
+      setSetupPassword('')
       setSetupData(data)
       setVerificationCode('')
     } catch (err) {
@@ -309,8 +313,23 @@ export default function TwoFactorModal({ isOpen, onClose, onStatusChange }) {
               </div>
             </div>
 
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="twofa-setup-password" className="text-xs font-semibold text-[var(--text-2)]">Admin password</label>
+              <input
+                id="twofa-setup-password"
+                type="password"
+                autoComplete="current-password"
+                value={setupPassword}
+                onChange={(e) => setSetupPassword(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') handleStartSetup() }}
+                placeholder="Confirm it's you"
+                className="w-full px-3.5 py-2.5 bg-[var(--surface)] border border-[var(--border)] rounded-xl text-xs text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
+              />
+            </div>
+
             <button
               type="button"
+              disabled={!setupPassword}
               onClick={handleStartSetup}
               className="w-full mt-2 py-3 px-4 rounded-xl bg-[var(--accent)] hover:opacity-90 active:scale-[0.98] text-[var(--accent-contrast)] font-semibold text-xs transition-all shadow-lg shadow-[var(--accent)]/20 cursor-pointer"
             >

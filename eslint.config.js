@@ -1,62 +1,31 @@
-import js from '@eslint/js';
-import reactPlugin from 'eslint-plugin-react';
+import js from '@eslint/js'
+import globals from 'globals'
+import reactPlugin from 'eslint-plugin-react'
 
 export default [
+  { ignores: ['dist/**', 'node_modules/**', 'public/**', 'seo/**', 'api/**', 'src/theme/backup-theme-v1/**'] },
   js.configs.recommended,
   {
     files: ['**/*.{js,jsx,mjs}'],
-    plugins: {
-      react: reactPlugin
-    },
+    plugins: { react: reactPlugin },
     languageOptions: {
-      globals: {
-        window: 'readonly',
-        document: 'readonly',
-        navigator: 'readonly',
-        fetch: 'readonly',
-        setTimeout: 'readonly',
-        clearTimeout: 'readonly',
-        console: 'readonly',
-        requestAnimationFrame: 'readonly',
-        cancelAnimationFrame: 'readonly',
-        localStorage: 'readonly',
-        sessionStorage: 'readonly',
-        XMLHttpRequest: 'readonly',
-        URL: 'readonly',
-        URLSearchParams: 'readonly',
-        Blob: 'readonly',
-        File: 'readonly',
-        crypto: 'readonly',
-        Notification: 'readonly',
-        Event: 'readonly',
-        CustomEvent: 'readonly',
-        requestIdleCallback: 'readonly',
-        process: 'readonly',
-        Buffer: 'readonly',
-        setInterval: 'readonly',
-        clearInterval: 'readonly',
-        AbortController: 'readonly',
-        getComputedStyle: 'readonly',
-        MutationObserver: 'readonly',
-        XMLSerializer: 'readonly',
-        Image: 'readonly',
-        btoa: 'readonly',
-        atob: 'readonly',
-        BroadcastChannel: 'readonly',
-        FormData: 'readonly',
-        ClipboardItem: 'readonly'
-      },
-      parserOptions: {
-        ecmaFeatures: {
-          jsx: true
-        }
-      }
+      ecmaVersion: 'latest',
+      sourceType: 'module',
+      globals: { ...globals.browser, __APP_VERSION__: 'readonly' },
+      parserOptions: { ecmaFeatures: { jsx: true } },
     },
+    settings: { react: { version: 'detect' } },
     rules: {
+      'react/jsx-uses-vars': 'error',
+      'react/jsx-uses-react': 'error',
       'no-undef': 'error',
-      'no-unused-vars': 'off',
-      'no-empty': 'off'
-    }
-  }
-];
-
+      'no-unused-vars': ['warn', { varsIgnorePattern: '^(React|_)', args: 'none', caughtErrors: 'none', ignoreRestSiblings: true }],
+      'no-empty': ['warn', { allowEmptyCatch: true }],
+    },
+  },
+  {
+    // Build scripts, tests and config run in Node.
+    files: ['scripts/**', 'e2e/**', '*.config.js', 'src/**/*.test.js', 'src/entry-prerender.jsx'],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
+  },
+]

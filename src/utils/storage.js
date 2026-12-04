@@ -181,21 +181,47 @@ function evictOldestCacheEntries() {
   } catch {}
 }
 
+// Transfer passwords are never persisted to localStorage (older versions did).
+function stripSecrets(key, value) {
+  return key === 'plaintextPassword' ? undefined : value
+}
+
 function safeSet(key, value) {
+  const serialized = JSON.stringify(value, stripSecrets)
   try {
-    localStorage.setItem(key, JSON.stringify(value))
+    localStorage.setItem(key, serialized)
   } catch (error) {
     if (error.name === 'QuotaExceededError' || error.name === 'NS_ERROR_DOM_QUOTA_REACHED') {
       cleanExpiredCache()
       try {
-        localStorage.setItem(key, JSON.stringify(value))
-      } catch (retryError) {
+        localStorage.setItem(key, serialized)
+      } catch {
         evictOldestCacheEntries()
-        try { localStorage.setItem(key, JSON.stringify(value)) } catch {}
+        try { localStorage.setItem(key, serialized) } catch { /* storage full */ }
       }
     }
   }
 }
+
+// One-time scrub of passwords saved by older versions.
+function scrubStoredPasswords() {
+  try {
+    if (typeof localStorage === 'undefined') return
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const key = localStorage.key(i)
+      const raw = key ? localStorage.getItem(key) : null
+      if (!raw || !raw.includes('"plaintextPassword"')) continue
+      try {
+        localStorage.setItem(key, JSON.stringify(JSON.parse(raw), stripSecrets))
+      } catch {
+        // Not JSON we wrote: leave it alone.
+      }
+    }
+  } catch {
+    // Storage unavailable.
+  }
+}
+scrubStoredPasswords()
 
 export function getCachedTransfer(code) {
   const key = transferKey(code)
@@ -410,31 +436,3 @@ if (typeof window !== 'undefined') {
   }, 100)
 }
 
-// ── Theme ──────────────────────────────────
-export function getTheme() {
-  const v2 = safeGet('swiftshare:theme:v2', null)
-  return v2?.theme || 'sunset'
-}
-export function saveTheme(theme) {
-  const v2 = safeGet('swiftshare:theme:v2', { v: 2, mode: 'dark', random: true, last: {} })
-  v2.theme = theme
-  safeSet('swiftshare:theme:v2', v2)
-}
-
-export function getThemeMode() {
-  const v2 = safeGet('swiftshare:theme:v2', null)
-  return v2?.mode === 'light' ? 'light' : 'dark'
-}
-export function saveThemeMode(mode) {
-  const v2 = safeGet('swiftshare:theme:v2', { v: 2, mode: 'dark', random: true, last: {} })
-  v2.mode = mode === 'light' ? 'light' : 'dark'
-  safeSet('swiftshare:theme:v2', v2)
-}
-
-// ── PWA ────────────────────────────────────
-export function isPWADismissed() {
-  return safeGet(KEYS.PWA_DISMISSED, false)
-}
-export function dismissPWA() {
-  safeSet(KEYS.PWA_DISMISSED, true)
-}

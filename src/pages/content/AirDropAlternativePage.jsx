@@ -1,6 +1,5 @@
 import React from 'react'
 import ContentPageLayout from '../../components/ContentPageLayout'
-import { Check, X, Shield, Smartphone, Monitor, Globe } from 'lucide-react'
 
 export default function AirDropAlternativePage() {
   return (

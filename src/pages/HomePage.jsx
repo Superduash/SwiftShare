@@ -1,4 +1,4 @@
-import { Component, useState, useCallback, useEffect, useRef, lazy, Suspense } from 'react'
+import { useState, useCallback, useEffect, useRef, lazy, Suspense } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useDropzone } from 'react-dropzone'
@@ -7,24 +7,23 @@ import {
   ArrowRight, Clipboard, AlertTriangle, FileText, Lock, Eye, EyeOff,
   GripVertical, ShieldCheck, Wifi, ChevronDown
 } from 'lucide-react'
-import { Helmet } from 'react-helmet-async'
 import toast from 'react-hot-toast'
 
 import { useSocket } from '../context/SocketContext'
 import { useTransfer } from '../context/TransferContext'
-import { uploadFiles, uploadClipboard, shareText } from '../services/api'
+import { uploadFiles, shareText } from '../services/api'
 import { getSettings, saveTransfer } from '../utils/storage'
+import { saveSenderPassword } from '../utils/passwordSession'
 import { formatBytes } from '../utils/format'
 import { playUploadSuccess } from '../utils/sound'
 import { useSpeedCalculator } from '../hooks/useSpeedCalculator'
-import Navbar from '../components/Navbar'
 import FileCard from '../components/FileCard'
 import ExpirySelector from '../components/ExpirySelector'
 import ProgressBar from '../components/ProgressBar'
 import FinalizingIndicator from '../components/FinalizingIndicator'
 import RecentTransfers from '../components/RecentTransfers'
 import ContextMenu from '../components/ContextMenu'
-import { copyToClipboard, copyFileToClipboard, isImageFile, isTextFile } from '../utils/clipboard'
+import { copyFileToClipboard, isImageFile, isTextFile } from '../utils/clipboard'
 import { useSeo } from '../hooks/useSeo'
 import Footer from '../components/Footer'
 
@@ -148,9 +147,9 @@ export default function HomePage() {
     const transferSnapshot = {
       ...payload,
       code: normalizedTransferCode,
-      plaintextPassword: passwordProtected && password ? password : null,
       ownershipToken: payload?.ownershipToken, // FIX: Include in snapshot so it's cached
     }
+    if (passwordProtected && password) saveSenderPassword(normalizedTransferCode, password)
     saveTransfer({
       code: normalizedTransferCode,
       filename: fname,
@@ -368,8 +367,8 @@ export default function HomePage() {
       const transferSnapshot = {
         ...response,
         code: normalizedCode,
-        plaintextPassword: passwordProtected && password ? password : null
       }
+      if (passwordProtected && password) saveSenderPassword(normalizedCode, password)
 
       saveTransfer({
         code: normalizedCode,

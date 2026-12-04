@@ -1,6 +1,5 @@
 import React from 'react'
 import ContentPageLayout from '../../components/ContentPageLayout'
-import { EyeOff, ShieldCheck, Database, Clock } from 'lucide-react'
 
 export default function PrivacyPage() {
   return (

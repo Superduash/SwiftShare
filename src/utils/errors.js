@@ -157,10 +157,3 @@ export function getErrorInfo(code) {
   return ERROR_MAP[code] || ERROR_MAP.SERVER_ERROR
 }
 
-export function extractErrorCode(err) {
-  if (err?.response?.data?.error?.code) return err.response.data.error.code
-  if (err?.code === 'ECONNABORTED') return 'TIMEOUT_ERROR'
-  if (/timeout/i.test(String(err?.message || ''))) return 'TIMEOUT_ERROR'
-  if (err?.code === 'ERR_NETWORK') return 'NETWORK_ERROR'
-  return 'SERVER_ERROR'
-}

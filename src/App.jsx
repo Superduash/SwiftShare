@@ -3,8 +3,8 @@ import {
   BrowserRouter, Routes, Route, Navigate,
   useLocation, useNavigate, useParams,
 } from 'react-router-dom'
-import { AnimatePresence, motion, MotionConfig } from 'framer-motion'
-import { HelmetProvider, Helmet } from 'react-helmet-async'
+import { motion, MotionConfig } from 'framer-motion'
+import { HelmetProvider } from 'react-helmet-async'
 import toast, { Toaster, ToastBar, useToasterStore, resolveValue } from 'react-hot-toast'
 
 import { SocketProvider, useSocket } from './context/SocketContext'
@@ -14,7 +14,6 @@ import { getSettings } from './utils/storage'
 import { reportClientError } from './services/api'
 
 
-import LoadingScreen from './components/LoadingScreen'
 import ConnectionBanner from './components/ConnectionBanner'
 import Navbar from './components/Navbar'
 import AmbientBackground from './components/AmbientBackground'

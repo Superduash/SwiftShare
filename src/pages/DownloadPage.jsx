@@ -1,12 +1,12 @@
 import React, { useEffect, useRef, useState, useCallback, lazy, Suspense, useMemo } from 'react'
 import { Navigate, useParams, useNavigate, useLocation } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Download, Loader2, CheckCircle2, Lock, Eye, EyeOff, ShieldX, ShieldCheck, XCircle, Clock, Flame, RefreshCw, Copy, Share2, AlertTriangle } from 'lucide-react'
+import { Download, CheckCircle2, Lock, Eye, EyeOff, ShieldX, XCircle, Clock, Flame, RefreshCw, Copy, Share2, AlertTriangle } from 'lucide-react'
 import { Helmet } from 'react-helmet-async'
 import Spinner from '../components/Spinner'
 import toast from 'react-hot-toast'
 import { useSocket } from '../context/SocketContext'
-import { getFileMetadataOutcome, previewUrl, verifyPassword, downloadSingleFile, finalizeBurnTransfer, getTextContent, getSingleDownloadUrl, getDownloadUrl } from '../services/api'
+import { getFileMetadataOutcome, previewUrl, verifyPassword, downloadSingleFile, getTextContent, getSingleDownloadUrl } from '../services/api'
 import { smartDownload } from '../utils/download'
 import {
   saveTransfer,
@@ -18,22 +18,22 @@ import {
   mergeTransferData,
 } from '../utils/storage'
 
-import { savePasswordSession, getPasswordSession, clearPasswordSession } from '../utils/passwordSession'
+import { savePasswordSession, getPasswordSession } from '../utils/passwordSession'
 import { formatBytes } from '../utils/format'
 import { playDownloadSuccess } from '../utils/sound'
-import Navbar from '../components/Navbar'
 import CountdownRing from '../components/CountdownRing'
 import FileCard from '../components/FileCard'
 import TransferReceipt from '../components/TransferReceipt'
 import DownloadChoiceModal from '../components/DownloadChoiceModal'
 import SeparateDownloadsModal from '../components/SeparateDownloadsModal'
-import { copyToClipboard, shareOrCopy, copyFileToClipboard, isImageFile, isTextFile } from '../utils/clipboard'
+import { shareOrCopy, copyFileToClipboard, isImageFile, isTextFile } from '../utils/clipboard'
 import ErrorState from '../components/ErrorState'
 import StatusBanner from '../components/StatusBanner'
 import SharedTextDisplay from '../components/SharedTextDisplay'
 import ContextMenu from '../components/ContextMenu'
 import SecurityInfoCard from '../components/SecurityInfoCard'
 import { useSeo } from '../hooks/useSeo'
+import { hashClaimantToken, announceLocalBurnClaim } from '../utils/burnClaim'
 
 const FilePreviewModal = lazy(() =>
   import('../components/FilePreviewModal').catch(() => ({ default: () => null }))
@@ -606,9 +606,11 @@ export default function DownloadPage() {
         navigate(reason === 'burn' ? '/expired?reason=burned' : '/expired?reason=deleted', { replace: true })
       }
     }
-    const onClaimed = (data) => {
-      // This tab is the active claimant — ignore.
-      if (data?.claimantToken === claimantToken) return
+    const onClaimed = async (data) => {
+      // This tab is the active claimant: ignore. The server only sends a hash
+      // of the claimant's token (older servers sent the raw token).
+      if (data?.claimantToken && data.claimantToken === claimantToken) return
+      if (data?.claimantTokenHash && data.claimantTokenHash === await hashClaimantToken(claimantToken)) return
 
       // A competing user is on the page right now when another tab claims.
       // Show the hard wall without navigating or leaking any content.
@@ -667,19 +669,20 @@ export default function DownloadPage() {
         verifiedPasswordRef.current = password
         // Save password session for 5 minutes
         savePasswordSession(normalizedCode, password)
-        // Reload metadata if files aren't already populated
-        if (!metaRef.current?.files || metaRef.current.files.length === 0) {
-          void loadMetadata()
-        }
+        // File names stay hidden until the password is checked: reload them.
+        void loadMetadata()
       }
     } catch (err) {
       const errCode = err?.response?.data?.error?.code
+      const serverMessage = err?.response?.data?.error?.message
       if (errCode === 'INVALID_PASSWORD') {
-        setPasswordError('The password entered is incorrect.')
-        toast.error('The password entered is incorrect.', { id: 'invalid-password' })
+        const message = serverMessage || 'Wrong password.'
+        setPasswordError(message)
+        toast.error(message, { id: 'invalid-password' })
       } else if (err?.response?.status === 429) {
-        setPasswordError('Please wait before trying again.')
-        toast.error('Please wait before trying again.', { id: 'rate-limited' })
+        const message = serverMessage || 'Too many tries. Wait a few minutes and try again.'
+        setPasswordError(message)
+        toast.error(message, { id: 'rate-limited' })
       } else {
         setPasswordError('Verification failed. Please check your connection.')
         toast.error('Verification failed. Please try again.', { id: 'verify-failed' })
@@ -699,10 +702,7 @@ export default function DownloadPage() {
     try {
       if (meta?.burnAfterDownload) {
         isBurnClaimedRef.current = true
-        sessionStorage.setItem(`swiftshare:claimed:${normalizedCode}`, 'true')
-        const channel = new BroadcastChannel(`swiftshare:burn:${normalizedCode}`)
-        channel.postMessage('claimed')
-        channel.close()
+        announceLocalBurnClaim(normalizedCode)
       }
 
       await smartDownload(normalizedCode, {
@@ -778,10 +778,7 @@ export default function DownloadPage() {
     try {
       if (meta?.burnAfterDownload) {
         isBurnClaimedRef.current = true
-        sessionStorage.setItem(`swiftshare:claimed:${normalizedCode}`, 'true')
-        const channel = new BroadcastChannel(`swiftshare:burn:${normalizedCode}`)
-        channel.postMessage('claimed')
-        channel.close()
+        announceLocalBurnClaim(normalizedCode)
       }
 
       const pw = verifiedPasswordRef.current || undefined
@@ -878,6 +875,13 @@ export default function DownloadPage() {
   // Per-file operations
   function handlePreview(index) {
     const file = meta?.files?.[index]
+    if (file && meta?.burnAfterDownload && !isBurnClaimedRef.current) {
+      // Opening a burn transfer's preview uses its one-time access.
+      const ok = window.confirm('This transfer can be opened once. Previewing it now uses that access, and nobody else will be able to open it. Continue?')
+      if (!ok) return
+      isBurnClaimedRef.current = true
+      sessionStorage.setItem(`swiftshare:claimed:${normalizedCode}`, 'true')
+    }
     if (file) {
       setPreviewFile(file)
       setPreviewIndex(index)
@@ -888,10 +892,7 @@ export default function DownloadPage() {
     const pw = verifiedPasswordRef.current || undefined
     if (meta?.burnAfterDownload) {
       isBurnClaimedRef.current = true
-      sessionStorage.setItem(`swiftshare:claimed:${normalizedCode}`, 'true')
-      const channel = new BroadcastChannel(`swiftshare:burn:${normalizedCode}`)
-      channel.postMessage('claimed')
-      channel.close()
+      announceLocalBurnClaim(normalizedCode)
     }
     
     downloadSingleFile(normalizedCode, index, pw, claimantToken, undefined, sessionIdRef.current)
@@ -937,7 +938,7 @@ export default function DownloadPage() {
       setTextLoading(true)
       try {
         const password = needsPassword ? verifiedPasswordRef.current : undefined
-        const result = await getTextContent(normalizedCode, password)
+        const result = await getTextContent(normalizedCode, password, undefined, claimantToken)
         setTextContent(result.content)
       } catch (err) {
         console.error('Failed to fetch text content:', err)

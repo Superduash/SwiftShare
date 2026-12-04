@@ -1,6 +1,6 @@
 import React from 'react'
 import ContentPageLayout from '../../components/ContentPageLayout'
-import { QrCode, Smartphone, Camera, ArrowRight, ShieldCheck, Zap } from 'lucide-react'
+import { Smartphone, Camera, Zap } from 'lucide-react'
 
 export default function QrSharePage() {
   return (

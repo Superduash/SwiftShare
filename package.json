@@ -13,7 +13,9 @@
     "test:themes": "vitest run src/theme/themeEngine.test.js",
     "audit:themes": "node scripts/theme-audit.mjs",
     "build:analyze": "ANALYZE=true vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "lint": "eslint .",
+    "test:e2e": "node e2e/smoke.mjs"
   },
   "dependencies": {
     "axios": "^1.16.0",
@@ -32,9 +34,13 @@
     "socket.io-client": "^4.8.3"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
     "@vitejs/plugin-react": "^6.0.1",
     "autoprefixer": "^10.5.0",
+    "eslint": "^9.39.5",
     "eslint-plugin-react": "^7.37.5",
+    "globals": "^17.15.0",
+    "playwright-core": "^1.65.2",
     "postcss": "^8.5.14",
     "rollup-plugin-visualizer": "^7.0.1",
     "sharp": "^0.35.2",

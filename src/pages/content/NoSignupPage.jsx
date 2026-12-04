@@ -1,7 +1,6 @@
 import React from 'react'
-import { motion } from 'framer-motion'
 import ContentPageLayout from '../../components/ContentPageLayout'
-import { UserX, ShieldCheck, Zap, HardDrive, Smartphone, Monitor } from 'lucide-react'
+import { UserX, Zap, HardDrive, Smartphone } from 'lucide-react'
 
 export default function NoSignupPage() {
   return (

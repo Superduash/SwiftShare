@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Shield, Lock, User, Eye, EyeOff, AlertCircle, Zap, KeyRound, ArrowLeft, CheckCircle2 } from 'lucide-react'
+import { Shield, Lock, User, Eye, EyeOff, AlertCircle, Zap, KeyRound, ArrowLeft } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { adminLogin } from '../../services/adminApi'
 

@@ -46,8 +46,8 @@ export async function fetch2FAStatus() {
   return res.data
 }
 
-export async function setup2FA() {
-  const res = await adminClient.post('/2fa/setup')
+export async function setup2FA(password) {
+  const res = await adminClient.post('/2fa/setup', { password: String(password || '') })
   return res.data
 }
 

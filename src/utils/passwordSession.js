@@ -44,13 +44,26 @@ export function getPasswordSession(code) {
   }
 }
 
-export function clearPasswordSession(code) {
-  if (!code) return
-  const normalizedCode = String(code).toUpperCase().trim()
-  const key = `${PASSWORD_SESSION_KEY_PREFIX}${normalizedCode}`
+// The sender's own copy of the transfer password, so the sender page can show
+// it again. Tab-scoped (sessionStorage), never written to localStorage.
+const SENDER_PASSWORD_KEY_PREFIX = 'swiftshare_sender_pw_'
+
+export function saveSenderPassword(code, password) {
+  const normalizedCode = String(code || '').toUpperCase().trim()
+  if (!normalizedCode || !password) return
   try {
-    sessionStorage.removeItem(key)
-  } catch (e) {
+    sessionStorage.setItem(`${SENDER_PASSWORD_KEY_PREFIX}${normalizedCode}`, String(password))
+  } catch {
     // ignore
+  }
+}
+
+export function getSenderPassword(code) {
+  const normalizedCode = String(code || '').toUpperCase().trim()
+  if (!normalizedCode) return ''
+  try {
+    return sessionStorage.getItem(`${SENDER_PASSWORD_KEY_PREFIX}${normalizedCode}`) || ''
+  } catch {
+    return ''
   }
 }

@@ -1,6 +1,6 @@
 import React from 'react'
 import ContentPageLayout from '../../components/ContentPageLayout'
-import { Flame, Clock, Trash2, ShieldAlert, CheckCircle, RefreshCw } from 'lucide-react'
+import { Flame, Clock, CheckCircle } from 'lucide-react'
 
 export default function SelfDestructPage() {
   return (

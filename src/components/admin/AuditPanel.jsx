@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { ShieldCheck, ShieldAlert, Key, LogOut, Trash2, RefreshCw } from 'lucide-react'
+import { ShieldCheck, ShieldAlert, LogOut, Trash2, RefreshCw } from 'lucide-react'
 import { fetchAuditLogs } from '../../services/adminApi'
 
 export default function AuditPanel() {

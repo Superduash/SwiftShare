@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import ContentPageLayout from '../../components/ContentPageLayout'
-import { HelpCircle, ChevronDown } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
 
 export default function FaqPage() {
   const [openFaq, setOpenFaq] = useState(null)

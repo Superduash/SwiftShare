@@ -193,7 +193,3 @@ export function playDownloadSuccess() {
   }
 }
 
-// Legacy export for backward compatibility
-export function playSuccess() {
-  playUploadSuccess()
-}

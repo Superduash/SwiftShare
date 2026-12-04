@@ -1,6 +1,6 @@
 import React from 'react'
 import ContentPageLayout from '../../components/ContentPageLayout'
-import { Lock, Shield, KeyRound, AlertOctagon, CheckCircle2 } from 'lucide-react'
+import { Lock, Shield, KeyRound, AlertOctagon } from 'lucide-react'
 
 export default function PasswordProtectedPage() {
   return (

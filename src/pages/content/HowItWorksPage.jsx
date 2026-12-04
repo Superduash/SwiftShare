@@ -1,7 +1,6 @@
 import React from 'react'
-import { motion } from 'framer-motion'
 import ContentPageLayout from '../../components/ContentPageLayout'
-import { Upload, Key, Download, Flame, Lock, QrCode, Shield, Clock } from 'lucide-react'
+import { Upload, Key, Download, Flame, Lock, Shield, Clock } from 'lucide-react'
 
 export default function HowItWorksPage() {
   return (

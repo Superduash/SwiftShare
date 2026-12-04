@@ -1,7 +1,7 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
 import ContentPageLayout from '../../components/ContentPageLayout'
-import { FileCode, Terminal, Shield, Zap, Sparkles, Smartphone, Monitor, Globe, CheckCircle2, ArrowRight, Code2 } from 'lucide-react'
+import { FileCode, Terminal, Shield, Zap, Monitor, Globe, ArrowRight, Code2 } from 'lucide-react'
 
 export default function SnippetSharePage() {
   return (

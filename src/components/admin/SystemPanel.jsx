@@ -1,8 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import {
-  Server, Database, HardDrive, Cpu, AlertTriangle, CheckCircle2,
-  RefreshCw, Clock, Activity, ShieldCheck
-} from 'lucide-react'
+import { Database, HardDrive, AlertTriangle, RefreshCw, ShieldCheck } from 'lucide-react'
 import { fetchSystemHealth } from '../../services/adminApi'
 
 function formatUptime(seconds = 0) {
@@ -198,8 +195,8 @@ export default function SystemPanel() {
               <span className="font-mono font-bold text-[var(--text)]">{health?.sockets?.connectedCount || 0}</span>
             </div>
             <div className="p-3 rounded-xl bg-[var(--surface)] border border-[var(--border)] flex flex-col gap-1">
-              <span className="text-[var(--text-3)]">Node Platform</span>
-              <span className="font-mono font-bold text-[var(--text)]">{process.env.NODE_ENV || 'production'}</span>
+              <span className="text-[var(--text-3)]">Frontend build</span>
+              <span className="font-mono font-bold text-[var(--text)]">{import.meta.env.MODE || 'production'}</span>
             </div>
           </div>
         </div>

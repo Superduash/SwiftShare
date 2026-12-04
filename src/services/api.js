@@ -1,6 +1,6 @@
 import axios from 'axios'
 import { getBackendErrorMessage } from '../utils/errorMessages'
-import { isLoopbackHost, isPrivateNetworkHost, isLocalRuntimeHost, targetsLoopback, normalizeUrl, rewriteLoopbackUrlForLanRuntime } from '../utils/network'
+import { isLocalRuntimeHost, targetsLoopback, normalizeUrl, rewriteLoopbackUrlForLanRuntime } from '../utils/network'
 
 // ═══════════════════════════════════════════════════════════════════════════
 // ENVIRONMENT-AWARE API URL RESOLUTION (PRODUCTION SAFE)
@@ -63,6 +63,71 @@ const API = axios.create({
   baseURL,
   timeout: 60000,
   withCredentials: false, // Set to true if using cookies
+})
+
+// ── Download tickets ────────────────────────
+// After a correct password the backend returns a short-lived signed ticket.
+// It goes in URLs and headers instead of the password, so the password never
+// lands in browser history or server logs. Kept per code for this tab only.
+const TICKET_STORAGE_KEY = 'swiftshare_download_tickets'
+const ticketStore = new Map()
+
+function loadTicketStore() {
+  try {
+    const raw = typeof sessionStorage !== 'undefined' ? sessionStorage.getItem(TICKET_STORAGE_KEY) : null
+    const parsed = raw ? JSON.parse(raw) : {}
+    for (const [code, entry] of Object.entries(parsed || {})) {
+      if (entry && typeof entry.ticket === 'string' && Number(entry.expiresAt) > Date.now()) {
+        ticketStore.set(code, entry)
+      }
+    }
+  } catch {
+    // sessionStorage unavailable or corrupt: start empty.
+  }
+}
+loadTicketStore()
+
+function persistTicketStore() {
+  try {
+    if (typeof sessionStorage === 'undefined') return
+    sessionStorage.setItem(TICKET_STORAGE_KEY, JSON.stringify(Object.fromEntries(ticketStore)))
+  } catch {
+    // Ignore quota or privacy-mode errors.
+  }
+}
+
+export function rememberDownloadTicket(code, ticket, ttlMs) {
+  const key = String(code || '').trim().toUpperCase()
+  if (!key || typeof ticket !== 'string' || !ticket) return
+  const lifetime = Number(ttlMs) > 0 ? Number(ttlMs) : 10 * 60 * 1000
+  // Expire locally a minute early so a ticket is never used at its edge.
+  ticketStore.set(key, { ticket, expiresAt: Date.now() + Math.max(0, lifetime - 60 * 1000) })
+  persistTicketStore()
+}
+
+export function getDownloadTicket(code) {
+  const key = String(code || '').trim().toUpperCase()
+  const entry = ticketStore.get(key)
+  if (!entry) return ''
+  if (Number(entry.expiresAt) <= Date.now()) {
+    ticketStore.delete(key)
+    persistTicketStore()
+    return ''
+  }
+  return entry.ticket
+}
+
+const TICKET_URL_PATTERN = /\/api\/(?:file|download|transfer)\/([A-Za-z0-9]{6,10})(?:\/|$|\?)/
+
+API.interceptors.request.use((config) => {
+  const match = TICKET_URL_PATTERN.exec(String(config?.url || ''))
+  const ticket = match ? getDownloadTicket(match[1]) : ''
+  if (ticket) {
+    config.headers = config.headers || {}
+    if (typeof config.headers.set === 'function') config.headers.set('X-Download-Ticket', ticket)
+    else config.headers['X-Download-Ticket'] = ticket
+  }
+  return config
 })
 
 function classifyTransportError(error) {
@@ -160,12 +225,15 @@ function buildBackendUrl(path) {
   return `${baseURL}${path}`
 }
 
-function appendPasswordQuery(url, password) {
+function appendPasswordQuery(url, password, code) {
+  const separator = url.includes('?') ? '&' : '?'
+  const ticket = code ? getDownloadTicket(code) : ''
+  if (ticket) {
+    return `${url}${separator}ticket=${encodeURIComponent(ticket)}`
+  }
   if (typeof password !== 'string' || !password.trim()) {
     return url
   }
-
-  const separator = url.includes('?') ? '&' : '?'
   return `${url}${separator}password=${encodeURIComponent(password)}`
 }
 
@@ -656,30 +724,6 @@ export async function uploadFiles(formData, opts = {}) {
   throw lastErr
 }
 
-export async function uploadClipboard(imageBase64, burnAfterDownload, senderSocketId, options = {}) {
-  const payload = {
-    imageBase64: toDataUrl(imageBase64, options.mimeType || 'image/png'),
-    burnAfterDownload: Boolean(burnAfterDownload),
-    senderSocketId: typeof senderSocketId === 'string' ? senderSocketId : '',
-    nearbyVisible: options.passwordProtected ? false : (options.nearbyVisible !== false),
-  }
-
-  if (typeof options.passwordProtected === 'boolean') {
-    payload.passwordProtected = options.passwordProtected
-  }
-
-  if (typeof options.password === 'string' && options.password.trim()) {
-    payload.password = options.password
-  }
-
-  if (Number.isFinite(Number(options.expiryMinutes)) && Number(options.expiryMinutes) > 0) {
-    payload.expiryMinutes = Number(options.expiryMinutes)
-  }
-
-  const { data } = await API.post('/api/upload/clipboard', payload)
-  return unwrapResponse(data)
-}
-
 // ── Text Sharing ────────────────────────────
 export async function shareText({ content, title, expiryMinutes, burnAfterDownload, passwordProtected, password, socketId, nearbyVisible }) {
   const payload = {
@@ -698,10 +742,11 @@ export async function shareText({ content, title, expiryMinutes, burnAfterDownlo
   return unwrapResponse(data)
 }
 
-export async function getTextContent(code, password = undefined, ownershipToken = undefined) {
+export async function getTextContent(code, password = undefined, ownershipToken = undefined, claimantToken = undefined) {
   const headers = {}
-  if (password) headers['X-Transfer-Password'] = password
+  if (password && !getDownloadTicket(code)) headers['X-Transfer-Password'] = password
   if (ownershipToken) headers['X-Ownership-Token'] = ownershipToken
+  if (claimantToken) headers['X-Claimant-Token'] = claimantToken
   const config = Object.keys(headers).length > 0 ? { headers } : undefined
   const { data } = await API.get(`/api/file/${normalizeCode(code)}/text`, config)
   return unwrapResponse(data)
@@ -754,7 +799,11 @@ export async function verifyPassword(code, password, opts = {}) {
     ...(opts?.signal ? { signal: opts.signal } : {}),
   }
   const { data } = await API.post(`/api/transfer/${normalizeCode(code)}/verify-password`, { password }, config)
-  return unwrapResponse(data)
+  const result = unwrapResponse(data)
+  if (result?.verified && result?.ticket) {
+    rememberDownloadTicket(normalizeCode(code), result.ticket, result.ticketExpiresInMs)
+  }
+  return result
 }
 
 // ── Actions ─────────────────────────────────
@@ -784,12 +833,6 @@ export async function deleteTransfer(code, ownershipToken) {
   return unwrapResponse(data)
 }
 
-export async function finalizeBurnTransfer(code, claimantToken) {
-  const config = claimantToken ? { headers: { 'X-Claimant-Token': String(claimantToken) } } : undefined
-  const { data } = await API.post(`/api/transfer/${normalizeCode(code)}/burn-finalize`, undefined, config)
-  return unwrapResponse(data)
-}
-
 export async function updateTransferNearby(code, nearbyVisible, ownershipToken) {
   const config = ownershipToken
     ? { headers: { 'X-Ownership-Token': String(ownershipToken) } }
@@ -808,16 +851,10 @@ export async function getNearbyDevices(socketId) {
   return unwrapResponse(data)
 }
 
-// ── Stats ───────────────────────────────────
-export async function getStats() {
-  const { data } = await API.get('/api/stats')
-  return unwrapResponse(data)
-}
-
 // ── Download ────────────────────────────────
 export function getDownloadUrl(code, password, claimantToken, ownershipToken, downloadSessionId) {
   let url = buildBackendUrl(`/api/download/${normalizeCode(code)}`)
-  url = appendPasswordQuery(url, password)
+  url = appendPasswordQuery(url, password, code)
   url = appendClaimantTokenQuery(url, claimantToken)
   if (ownershipToken) {
     url += (url.includes('?') ? '&' : '?') + `ownershipToken=${encodeURIComponent(ownershipToken)}`
@@ -831,7 +868,7 @@ export function getDownloadUrl(code, password, claimantToken, ownershipToken, do
 export function getSingleDownloadUrl(code, index, password, claimantToken, ownershipToken, downloadSessionId) {
   const safeIndex = Number(index)
   let url = buildBackendUrl(`/api/download/${normalizeCode(code)}/single/${Number.isInteger(safeIndex) ? safeIndex : 0}`)
-  url = appendPasswordQuery(url, password)
+  url = appendPasswordQuery(url, password, code)
   url = appendClaimantTokenQuery(url, claimantToken)
   if (ownershipToken) {
     url += (url.includes('?') ? '&' : '?') + `ownershipToken=${encodeURIComponent(ownershipToken)}`
@@ -853,7 +890,7 @@ export function downloadSingleFile(code, fileIndex, password, claimantToken, own
 export function previewUrl(code, index, password, claimantToken, ownershipToken) {
   const safeIndex = Number(index)
   let url = buildBackendUrl(`/api/download/${normalizeCode(code)}/preview/${Number.isInteger(safeIndex) ? safeIndex : 0}`)
-  url = appendPasswordQuery(url, password)
+  url = appendPasswordQuery(url, password, code)
   url = appendClaimantTokenQuery(url, claimantToken)
   if (ownershipToken) {
     url += (url.includes('?') ? '&' : '?') + `ownershipToken=${encodeURIComponent(ownershipToken)}`

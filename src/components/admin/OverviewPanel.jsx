@@ -1,11 +1,9 @@
 import React, { useState, useEffect } from 'react'
-import { motion } from 'framer-motion'
 import {
   Eye, Users, UserCheck, Radio, ArrowUpRight, ArrowDownRight,
   HardDrive, Download, Zap, Flame, Lock, FileText, Bot, Clock,
   RefreshCw, TrendingUp
 } from 'lucide-react'
-import Sparkline from './charts/Sparkline'
 import LineArea from './charts/LineArea'
 import { fetchOverview, fetchTimeseries, fetchFunnel } from '../../services/adminApi'
 

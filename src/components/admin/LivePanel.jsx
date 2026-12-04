@@ -1,9 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { io } from 'socket.io-client'
-import {
-  Radio, Play, Pause, ArrowUpRight, ArrowDownRight,
-  Flame, Trash2, Eye, ShieldAlert, Wifi, WifiOff
-} from 'lucide-react'
+import { Radio, Play, Pause, ArrowUpRight, ArrowDownRight, Trash2, Eye, ShieldAlert } from 'lucide-react'
 
 const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '')
 
