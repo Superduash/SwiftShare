@@ -1,6 +1,8 @@
 import axios from 'axios'
 
-const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '')
+import { resolveBackendUrl } from '../config/env'
+
+const API_BASE = resolveBackendUrl()
 
 const adminClient = axios.create({
   baseURL: `${API_BASE}/api/admin`,
@@ -16,11 +18,12 @@ adminClient.interceptors.request.use((config) => {
   return config
 })
 
-// Handle auto-logout on 401
+// Handle auto-logout on 401 (except for /login itself)
 adminClient.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    const reqUrl = String(error.config?.url || '')
+    if (error.response?.status === 401 && !reqUrl.includes('/login')) {
       sessionStorage.removeItem('swiftshare_admin_token')
       localStorage.removeItem('swiftshare_admin_token')
       window.dispatchEvent(new CustomEvent('swiftshare:admin-unauthorized'))

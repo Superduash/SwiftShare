@@ -20,6 +20,7 @@ export default function AdminLogin() {
   const totpInputRef = useRef(null)
 
   const navigate = useNavigate()
+  const inFlightRef = useRef(false)
 
   useEffect(() => {
     // Check if already logged in
@@ -51,27 +52,17 @@ export default function AdminLogin() {
     return () => clearInterval(timer)
   }, [retryAfter])
 
-  const handleSubmit = async (e) => {
-    if (e) e.preventDefault()
-    if (!username.trim() || !password.trim()) {
-      setError('Please enter both username and password')
-      return
-    }
-
-    if (requires2FA && !totpCode.trim()) {
-      setError(isBackupMode ? 'Please enter a backup recovery code' : 'Please enter the 6-digit authenticator code')
-      return
-    }
-
+  const submitLogin = async (u, p, code) => {
+    if (inFlightRef.current) return
+    inFlightRef.current = true
     setLoading(true)
     setError(null)
 
     try {
-      const res = await adminLogin(username.trim(), password, totpCode.trim())
+      const res = await adminLogin(u, p, code)
       if (res.require2FA) {
         setRequires2FA(true)
         setError(null)
-        setLoading(false)
         return
       }
 
@@ -89,8 +80,24 @@ export default function AdminLogin() {
         setError(msg)
       }
     } finally {
+      inFlightRef.current = false
       setLoading(false)
     }
+  }
+
+  const handleSubmit = async (e) => {
+    if (e) e.preventDefault()
+    if (!username.trim() || !password.trim()) {
+      setError('Please enter both username and password')
+      return
+    }
+
+    if (requires2FA && !totpCode.trim()) {
+      setError(isBackupMode ? 'Please enter a backup recovery code' : 'Please enter the 6-digit authenticator code')
+      return
+    }
+
+    await submitLogin(username.trim(), password, totpCode.trim())
   }
 
   // Auto-submit when user enters 6-digit TOTP code
@@ -99,17 +106,9 @@ export default function AdminLogin() {
     if (!isBackupMode) {
       const digitsOnly = val.replace(/\D/g, '').slice(0, 6)
       setTotpCode(digitsOnly)
-      if (digitsOnly.length === 6 && !loading) {
-        // Schedule next-tick submit
+      if (digitsOnly.length === 6 && !loading && !inFlightRef.current) {
         setTimeout(() => {
-          adminLogin(username.trim(), password, digitsOnly)
-            .then(() => {
-              toast.success('Admin authenticated successfully')
-              navigate('/admin/dashboard', { replace: true })
-            })
-            .catch((err) => {
-              setError(err.response?.data?.error || 'Invalid 2FA code')
-            })
+          void submitLogin(username.trim(), password, digitsOnly)
         }, 50)
       }
     } else {
