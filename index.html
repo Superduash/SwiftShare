@@ -109,128 +109,7 @@
     ]
   }
   </script>
-  <script>
-    (function () {
-      try {
-        var registry = __THEME_REGISTRY__;
-        var KEY = 'swiftshare:theme:v2';
-        var stored = null;
-
-        try {
-          var raw = localStorage.getItem(KEY);
-          stored = raw ? JSON.parse(raw) : null;
-        } catch (e) {}
-
-        // One-time legacy migration if v2 key is absent
-        if (!stored) {
-          try {
-            var rawTheme = localStorage.getItem('swiftshare_theme');
-            var rawMode = localStorage.getItem('swiftshare_theme_mode');
-            var rawSettings = localStorage.getItem('swiftshare_settings');
-            if (rawTheme || rawMode || rawSettings) {
-              var parsedTheme = null;
-              try { parsedTheme = rawTheme ? JSON.parse(rawTheme) : null; } catch (e) { parsedTheme = rawTheme; }
-              var parsedSettings = null;
-              try { parsedSettings = rawSettings ? JSON.parse(rawSettings) : null; } catch (e) {}
-
-              var hasManual = Boolean(parsedTheme && registry.themes.some(function(t) { return t.id === parsedTheme; }));
-              var isRandom = (parsedSettings && typeof parsedSettings.randomTheme === 'boolean')
-                ? parsedSettings.randomTheme
-                : !hasManual;
-              var targetTheme = hasManual ? parsedTheme : (rawMode === 'light' ? 'sunrise' : 'sunset');
-              var matched = registry.themes.find(function(t) { return t.id === targetTheme; }) || registry.themes[0];
-
-              stored = {
-                v: 2,
-                mode: matched.mode,
-                random: isRandom,
-                theme: matched.id,
-                last: {}
-              };
-              stored.last[matched.mode] = matched.id;
-
-              localStorage.removeItem('swiftshare_theme');
-              localStorage.removeItem('swiftshare_theme_mode');
-            }
-          } catch (e) {}
-        }
-
-        var defaultMode = registry.default.mode || 'dark';
-        var defaultRandom = registry.default.random !== false;
-
-        if (!stored || typeof stored !== 'object') {
-          var defTheme = defaultMode === 'light' ? 'sunrise' : 'sunset';
-          stored = {
-            v: 2,
-            mode: defaultMode,
-            random: defaultRandom,
-            theme: defTheme,
-            last: {}
-          };
-          stored.last[defaultMode] = defTheme;
-        }
-
-        var themeObj = registry.themes.find(function(t) { return t.id === stored.theme; });
-        if (!themeObj) {
-          var fbId = stored.mode === 'light' ? 'sunrise' : 'sunset';
-          themeObj = registry.themes.find(function(t) { return t.id === fbId; }) || registry.themes[0];
-        }
-        stored.mode = themeObj.mode;
-        stored.theme = themeObj.id;
-        if (typeof stored.random !== 'boolean') stored.random = defaultRandom;
-        if (!stored.last) stored.last = {};
-        stored.last[stored.mode] = stored.theme;
-
-        if (stored.random) {
-          var pool = registry.themes.filter(function(t) { return t.mode === stored.mode; });
-          var lastId = stored.last[stored.mode];
-          var candidates = pool.length > 1 ? pool.filter(function(t) { return t.id !== lastId; }) : pool;
-          if (candidates.length === 0) candidates = pool;
-          var picked = candidates[Math.floor(Math.random() * candidates.length)];
-          stored.theme = picked.id;
-          stored.mode = picked.mode;
-          stored.last[picked.mode] = picked.id;
-          themeObj = picked;
-        }
-
-        try {
-          localStorage.setItem(KEY, JSON.stringify(stored));
-        } catch (e) {}
-
-        var html = document.documentElement;
-        html.setAttribute('data-theme', themeObj.id);
-        html.setAttribute('data-mode', themeObj.mode);
-        html.style.colorScheme = themeObj.mode;
-        html.style.backgroundColor = themeObj.boot.bg;
-        html.style.color = themeObj.boot.text;
-
-        var metaTheme = document.querySelector('meta[name="theme-color"]');
-        if (metaTheme) {
-          metaTheme.setAttribute('content', themeObj.boot.themeColor);
-        }
-
-        html.classList.add('no-theme-transition');
-        requestAnimationFrame(function () {
-          requestAnimationFrame(function () {
-            html.classList.remove('no-theme-transition');
-          });
-        });
-
-        window.__SS_THEME__ = {
-          theme: themeObj.id,
-          mode: themeObj.mode,
-          random: stored.random,
-          prefs: stored
-        };
-      } catch (err) {
-        document.documentElement.setAttribute('data-theme', 'sunset');
-        document.documentElement.setAttribute('data-mode', 'dark');
-        document.documentElement.style.colorScheme = 'dark';
-        document.documentElement.style.backgroundColor = '#0C0502';
-        document.documentElement.style.color = '#FDF3E8';
-      }
-    })();
-  </script>
+  <script src="/boot.js"></script>
   <style>
     /* CRITICAL: Prevent white flashes and theme transition flickering during boot */
     html.no-theme-transition * {
@@ -353,24 +232,6 @@
 </head>
 
 <body>
-  <script>
-    // Load and apply reduced motion preference before any elements or scripts render
-    (function () {
-      try {
-        var settingsRaw = localStorage.getItem('swiftshare_settings');
-        var settings = settingsRaw ? JSON.parse(settingsRaw) : null;
-        var reducedMotion = false;
-        if (settings && typeof settings.reducedMotion === 'boolean') {
-          reducedMotion = settings.reducedMotion;
-        } else {
-          reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        }
-        if (reducedMotion) {
-          document.body.classList.add('reduce-motion');
-        }
-      } catch (e) { }
-    })();
-  </script>
   <div id="root">
     <div class="initial-loading-container" aria-label="Loading SwiftShare" role="status">
       <div class="initial-loading-card">
@@ -405,7 +266,7 @@
       </details>
       <details>
         <summary><strong>How long do transfers stay available?</strong></summary>
-        <p>By default, files and snippets expire in 60 minutes, but you can select 10 minutes, 1 hour, or up to 24 hours. Once expired, files are permanently deleted.</p>
+        <p>By default, files and snippets expire in 60 minutes, and you can select 10 minutes, 1 hour, or 5 hours. Once expired, files are deleted.</p>
       </details>
       <details>
         <summary><strong>What is Burn after download mode?</strong></summary>
@@ -417,17 +278,10 @@
       </details>
       <h2>Explore SwiftShare</h2>
       <ul>
-        <li><a href="/online-clipboard" style="color: #38bdf8;">Online Clipboard &amp; Cross-Device Sync</a></li>
         <li><a href="/join" style="color: #38bdf8;">Receive a File (Enter 6-Digit Code)</a></li>
-        <li><a href="/how-it-works" style="color: #38bdf8;">How It Works</a></li>
-        <li><a href="/send-files-without-signup" style="color: #38bdf8;">Send Files Without Sign-Up</a></li>
-        <li><a href="/share-files-with-qr-code" style="color: #38bdf8;">Share Files with QR Code</a></li>
-        <li><a href="/self-destructing-file-sharing" style="color: #38bdf8;">Self-Destructing File Sharing</a></li>
-        <li><a href="/password-protected-file-transfer" style="color: #38bdf8;">Password-Protected Transfers</a></li>
-        <li><a href="/share-text-and-code-snippets" style="color: #38bdf8;">Share Text &amp; Code Snippets</a></li>
-        <li><a href="/airdrop-alternative" style="color: #38bdf8;">AirDrop Alternative</a></li>
         <li><a href="/security" style="color: #38bdf8;">Security Architecture</a></li>
         <li><a href="/faq" style="color: #38bdf8;">Frequently Asked Questions</a></li>
+        <li><a href="/privacy" style="color: #38bdf8;">Privacy Policy</a></li>
       </ul>
     </div>
   </noscript>

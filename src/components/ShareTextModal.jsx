@@ -4,6 +4,8 @@ import { X, FileText, Lock, Eye, EyeOff, Flame } from 'lucide-react'
 import toast from 'react-hot-toast'
 import Spinner from './Spinner'
 import { getSettings } from '../utils/storage'
+import { EXPIRY_OPTIONS } from '../content/site'
+import { MESSAGES } from '../content/messages'
 
 function ShareTextModal({ open, onClose, onShare }) {
   const [content, setContent] = useState('')
@@ -17,7 +19,6 @@ function ShareTextModal({ open, onClose, onShare }) {
   const textareaRef = useRef(null)
 
   const MAX_LENGTH = 256 * 1024 // 256 KB
-  const charCount = content.length
   const byteCount = new Blob([content]).size
   const isOverLimit = byteCount > MAX_LENGTH
 
@@ -54,7 +55,7 @@ function ShareTextModal({ open, onClose, onShare }) {
       if (text && !content) {
         e.preventDefault()
         setContent(text)
-        toast.success('Text pasted!')
+        toast.success(MESSAGES.textPasted)
       }
     }
 
@@ -64,17 +65,17 @@ function ShareTextModal({ open, onClose, onShare }) {
 
   const handleShare = useCallback(async () => {
     if (!content.trim()) {
-      toast.error('Please enter some text')
+      toast.error(MESSAGES.textEmpty)
       return
     }
 
     if (isOverLimit) {
-      toast.error('Text is too large (max 256 KB)')
+      toast.error(MESSAGES.textTooLarge)
       return
     }
 
     if (passwordProtected && !password.trim()) {
-      toast.error('Please enter a password')
+      toast.error(MESSAGES.enterPassword)
       return
     }
 
@@ -90,7 +91,7 @@ function ShareTextModal({ open, onClose, onShare }) {
       })
       onClose()
     } catch (err) {
-      toast.error(err?.message || 'Failed to share text')
+      toast.error(err?.message || MESSAGES.textShareFailed)
     } finally {
       setSharing(false)
     }
@@ -208,11 +209,7 @@ function ShareTextModal({ open, onClose, onShare }) {
                   Expires in
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  {[
-                    { value: 10, label: '10 min' },
-                    { value: 60, label: '1 hour' },
-                    { value: 300, label: '5 hours' },
-                  ].map((opt) => (
+                  {EXPIRY_OPTIONS.map((opt) => (
                     <button
                       key={opt.value}
                       type="button"

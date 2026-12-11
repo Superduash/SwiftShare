@@ -13,7 +13,7 @@ import {
   ChevronDown,
   ChevronUp,
 } from 'lucide-react'
-import jsQR from 'jsqr'
+// jsQR is loaded dynamically when the software fallback or image scan runs.
 
 function extractCodeFromText(text) {
   if (!text) return null
@@ -221,6 +221,7 @@ export default function QRScannerModal({ open, onClose, onScan }) {
       const ctx = canvas.getContext('2d', { willReadFrequently: true })
 
       if (ctx) {
+        const { default: jsQR } = await import('jsqr')
         ctx.drawImage(video, 0, 0, canvas.width, canvas.height)
         const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height)
         const qrCode = jsQR(imageData.data, imageData.width, imageData.height, {
@@ -268,6 +269,7 @@ export default function QRScannerModal({ open, onClose, onScan }) {
       ctx.drawImage(img, 0, 0)
       URL.revokeObjectURL(url)
 
+      const { default: jsQR } = await import('jsqr')
       const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height)
       const qrCode = jsQR(imageData.data, imageData.width, imageData.height, {
         inversionAttempts: 'attemptBoth',

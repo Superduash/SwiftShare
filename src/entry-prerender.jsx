@@ -10,48 +10,26 @@ import { MotionConfig } from 'framer-motion'
 
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
-import HomeHero from './components/home/HomeHero'
-import HomeSections from './components/home/HomeSections'
-import GuidePage from './pages/GuidePage'
-import GuidesIndexPage from './pages/GuidesIndexPage'
 import JoinStatic from './components/home/JoinStatic'
 import ChangelogPage from './pages/ChangelogPage'
-import HowItWorksPage from './pages/content/HowItWorksPage'
-import NoSignupPage from './pages/content/NoSignupPage'
-import QrSharePage from './pages/content/QrSharePage'
-import SelfDestructPage from './pages/content/SelfDestructPage'
-import PasswordProtectedPage from './pages/content/PasswordProtectedPage'
-import SnippetSharePage from './pages/content/SnippetSharePage'
-import OnlineClipboardPage from './pages/content/OnlineClipboardPage'
-import AirDropAlternativePage from './pages/content/AirDropAlternativePage'
 import SecurityPage from './pages/content/SecurityPage'
 import FaqPage from './pages/content/FaqPage'
 import PrivacyPage from './pages/content/PrivacyPage'
 import TermsPage from './pages/content/TermsPage'
 import ReportAbusePage from './pages/content/ReportAbusePage'
-import { pageFor } from './content/pages.js'
 
 const CONTENT = {
-  '/how-it-works': HowItWorksPage,
-  '/send-files-without-signup': NoSignupPage,
-  '/share-files-with-qr-code': QrSharePage,
-  '/self-destructing-file-sharing': SelfDestructPage,
-  '/password-protected-file-transfer': PasswordProtectedPage,
-  '/share-text-and-code-snippets': SnippetSharePage,
-  '/online-clipboard': OnlineClipboardPage,
-  '/airdrop-alternative': AirDropAlternativePage,
   '/security': SecurityPage,
   '/faq': FaqPage,
   '/privacy': PrivacyPage,
   '/terms': TermsPage,
   '/report-abuse': ReportAbusePage,
   '/changelog': ChangelogPage,
-  '/guides': GuidesIndexPage,
   '/join': JoinStatic,
 }
 
 // Home: the upload widget needs the browser, so the server renders the hero,
-// a static placeholder where the drop zone goes, and the explainer below.
+// a static placeholder where the drop zone goes, and the footer.
 function HomeStatic() {
   return (
     <div className="min-h-screen flex flex-col">
@@ -59,14 +37,20 @@ function HomeStatic() {
         <div className="page-shell-wide py-6 lg:py-10">
           <div className="lg:grid lg:grid-cols-5 lg:gap-10">
             <div className="lg:col-span-3">
-              <HomeHero />
+              <div className="mb-6 text-center lg:text-left">
+                <h1 className="font-display font-extrabold text-3xl sm:text-4xl lg:text-[42px] leading-tight tracking-tight" style={{ color: 'var(--text)' }}>
+                  Send files and text to any device with a 6-digit code
+                </h1>
+                <p className="mt-2.5 text-sm sm:text-base max-w-xl mx-auto lg:mx-0" style={{ color: 'var(--text-3)' }}>
+                  Drop a file or paste text. Open the code on your other device. It deletes itself after 10 minutes, 1 hour or 5 hours. No account, no app.
+                </p>
+              </div>
               <div className="surface-card p-8 text-center" style={{ minHeight: 220 }}>
                 <p className="text-base font-semibold" style={{ color: 'var(--text)' }}>Drop files here, or paste text</p>
                 <p className="text-sm mt-1" style={{ color: 'var(--text-3)' }}>The uploader loads in a moment. It needs JavaScript.</p>
               </div>
             </div>
           </div>
-          <HomeSections />
         </div>
       </main>
       <Footer />
@@ -76,8 +60,6 @@ function HomeStatic() {
 
 function pageElement(path) {
   if (path === '/') return <HomeStatic />
-  const page = pageFor(path)
-  if (page?.kind === 'guide') return <GuidePage pathname={path} />
   const Component = CONTENT[path]
   return Component ? <Component /> : null
 }

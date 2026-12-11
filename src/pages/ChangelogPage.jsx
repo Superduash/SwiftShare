@@ -19,9 +19,8 @@ export default function ChangelogPage() {
         />
 
         <div className="space-y-12">
-          {/* Release: v0.8.4 */}
+          {/* Release: v0.8.5 */}
           <section className="relative pl-7 sm:pl-9">
-            {/* Timeline node */}
             <div
               className="absolute left-0 top-1.5 w-4 h-4 rounded-full border-2 flex items-center justify-center shadow-sm"
               style={{ background: 'var(--bg)', borderColor: 'var(--accent)' }}
@@ -32,13 +31,58 @@ export default function ChangelogPage() {
             <div className="mb-4">
               <div className="flex flex-wrap items-center gap-2 mb-1.5">
                 <span className="font-mono font-bold text-lg sm:text-xl" style={{ color: 'var(--text)' }}>
-                  v0.8.4
+                  v0.8.5
                 </span>
                 <span
-                  className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full"
+                  className="text-xs font-semibold px-2.5 py-0.5 rounded-full"
                   style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}
                 >
-                  Latest Release
+                  Latest release
+                </span>
+                <span className="text-xs" style={{ color: 'var(--text-3)' }}>
+                  December 11, 2026
+                </span>
+              </div>
+              <h2 className="text-base sm:text-lg font-bold" style={{ color: 'var(--text)' }}>
+                Security hardening, prerendered pages, faster loading, and WCAG 2.2 AA contrast
+              </h2>
+            </div>
+
+            <div className="p-4 sm:p-5 rounded-xl border space-y-2.5" style={{ background: 'var(--bg-elevated)', borderColor: 'var(--border)' }}>
+              <ul className="space-y-2 text-xs sm:text-sm list-disc pl-4" style={{ color: 'var(--text-2)' }}>
+                <li>
+                  <strong>Security hardening:</strong> Upload init sessions validate declared sizes and keys before completing; socket payloads are validated; password attempts use atomic lockouts (15 minutes after 5 wrong guesses) and signed download tickets; burn transfers require a claim before previewing; HTML/SVG previews are sandboxed as plain text; retained transfer IPs are scrubbed after 30 days.
+                </li>
+                <li>
+                  <strong>Truth and privacy:</strong> Fixed expiry and privacy copy across the app using a single content source (10 minutes, 1 hour, or 5 hours), added a "Don't count my visits" toggle in Settings, and stopped storing sender passwords in localStorage.
+                </li>
+                <li>
+                  <strong>Prerendering and SEO:</strong> Public routes now prerender HTML at build time with per-route OG images, canonical URLs, JSON-LD structured data, sitemap.xml, and llms.txt.
+                </li>
+                <li>
+                  <strong>Performance and CSP:</strong> Split lazy routes cleanly (entry JS under 130 KB gzip), lazy-loaded jsQR and Settings/Shortcuts overlays, capped background particles on mobile/low-end devices and hidden tabs, converted screenshots to WebP, and moved boot scripts to /boot.js without unsafe-inline scripts.
+                </li>
+                <li>
+                  <strong>Accessibility:</strong> All 12 themes now pass WCAG 2.2 AA contrast (4.5:1+) including muted helper text (--text-4), added accessible labels to admin icon buttons, and replaced orphan section labels with real headings.
+                </li>
+              </ul>
+            </div>
+          </section>
+
+          {/* Release: v0.8.4 */}
+          <section className="relative pl-7 sm:pl-9">
+            {/* Timeline node */}
+            <div
+              className="absolute left-0 top-1.5 w-4 h-4 rounded-full border-2 flex items-center justify-center shadow-sm"
+              style={{ background: 'var(--bg)', borderColor: 'var(--border)' }}
+            >
+              <div className="w-2 h-2 rounded-full" style={{ background: 'var(--text-3)' }} />
+            </div>
+
+            <div className="mb-4">
+              <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                <span className="font-mono font-bold text-lg sm:text-xl" style={{ color: 'var(--text)' }}>
+                  v0.8.4
                 </span>
                 <span className="text-xs" style={{ color: 'var(--text-3)' }}>
                   October 14, 2026

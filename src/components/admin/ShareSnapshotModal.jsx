@@ -118,7 +118,7 @@ export default function ShareSnapshotModal({ overviewData, range = '7d', onClose
             <Sparkles className="w-4 h-4 text-[var(--accent)]" />
             <h3 className="font-bold text-sm">Promotional Metrics Snapshot</h3>
           </div>
-          <button onClick={onClose} className="p-1 rounded-lg hover:bg-[var(--surface-hover)] text-[var(--text-3)]">
+          <button type="button" onClick={onClose} aria-label="Close snapshot modal" className="p-1 rounded-lg hover:bg-[var(--surface-hover)] text-[var(--text-3)]">
             <X className="w-5 h-5" />
           </button>
         </div>

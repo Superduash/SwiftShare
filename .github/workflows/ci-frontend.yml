@@ -25,6 +25,14 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Lint
+        run: npm run lint
+
+      - name: Theme tests and WCAG contrast audit
+        run: |
+          npm run test:themes
+          npm run audit:themes
+
       - name: Build (production)
         run: npm run build
         env:
@@ -33,12 +41,12 @@ jobs:
           # Stub out env vars so build doesn't fail on missing secrets
           VITE_API_URL: https://placeholder.example.com
 
-      - name: Audit dependencies
-        run: npm audit --audit-level=high || true
+      - name: Verify prerendered SEO
+        run: npm run test:seo
 
-      - name: Check bundle size
-        run: |
-          if [ -d dist ]; then
-            echo "Bundle sizes:"
-            du -sh dist/assets/*.js 2>/dev/null | sort -rh | head -20 || true
-          fi
+      - name: Check bundle budget
+        run: node scripts/check-bundle-budget.mjs
+
+      - name: Audit dependencies
+        continue-on-error: true
+        run: npm audit --audit-level=high

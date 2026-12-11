@@ -68,7 +68,9 @@ export default function AuditPanel() {
           </p>
         </div>
         <button
+          type="button"
           onClick={loadLogs}
+          aria-label="Refresh audit logs"
           className="p-1.5 rounded-xl bg-[var(--surface)] hover:bg-[var(--surface-hover)] border border-[var(--border)] text-[var(--text-2)]"
         >
           <RefreshCw className="w-4 h-4" />

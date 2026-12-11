@@ -1,112 +1,68 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
-import { Zap, Github, Linkedin, Twitter } from 'lucide-react'
-import { SITE, PRIVACY_FACTS, LONGEST_EXPIRY } from '../content/site.js'
-import { GUIDES, guidePath } from '../content/guides.js'
+import { Zap, Github, Linkedin, Twitter, Mail } from 'lucide-react'
+import { SITE, PRIVACY_FACTS } from '../content/site'
 
 const SOCIAL_LINKS = [
-  { icon: Github, href: 'https://github.com/Superduash', label: 'GitHub' },
-  { icon: Linkedin, href: 'https://www.linkedin.com/in/ashwin-a-943114320', label: 'LinkedIn' },
-  { icon: Twitter, href: 'https://x.com/superduash', label: 'X (Twitter)' },
+  { icon: Github, href: 'https://github.com/Superduash', label: 'GitHub profile', external: true },
+  { icon: Linkedin, href: 'https://www.linkedin.com/in/ashwin-a-943114320', label: 'LinkedIn profile', external: true },
+  { icon: Twitter, href: 'https://x.com/superduash', label: 'X / Twitter profile', external: true },
+  { icon: Mail, href: 'mailto:contact@swiftshare.io', label: 'Email support', external: false },
 ]
-
-const PRODUCT_LINKS = [
-  { to: '/online-clipboard', label: 'Online clipboard' },
-  { to: '/how-it-works', label: 'How it works' },
-  { to: '/share-files-with-qr-code', label: 'Share with a QR code' },
-  { to: '/self-destructing-file-sharing', label: 'Self-destructing files' },
-  { to: '/password-protected-file-transfer', label: 'Password protection' },
-  { to: '/share-text-and-code-snippets', label: 'Text and code snippets' },
-  { to: '/send-files-without-signup', label: 'No sign-up needed' },
-  { to: '/airdrop-alternative', label: 'AirDrop alternative' },
-]
-
-const GUIDE_LINKS = ['iphone-to-windows', 'android-to-mac', 'phone-to-phone', 'pc-to-phone', 'wetransfer', 'send-a-password-once']
-  .map((slug) => GUIDES.find((g) => g.slug === slug))
-  .filter(Boolean)
-  .map((g) => ({ to: guidePath(g), label: g.metaTitle.split(':')[0] }))
-
-const TRUST_LINKS = [
-  { to: '/security', label: 'Security' },
-  { to: '/privacy', label: 'Privacy' },
-  { to: '/terms', label: 'Terms' },
-  { to: '/faq', label: 'FAQ' },
-  { to: '/changelog', label: 'Changelog' },
-  { to: '/report-abuse', label: 'Report abuse' },
-]
-
-function LinkColumn({ title, links, extra }) {
-  return (
-    <nav aria-label={title}>
-      <h2 className="text-sm font-semibold mb-3" style={{ color: 'var(--text)' }}>{title}</h2>
-      <ul className="space-y-2 text-sm">
-        {links.map((link) => (
-          <li key={link.to}>
-            <Link to={link.to} className="hover:underline" style={{ color: 'var(--text-3)' }}>{link.label}</Link>
-          </li>
-        ))}
-        {extra}
-      </ul>
-    </nav>
-  )
-}
 
 export default function Footer() {
-  const version = import.meta.env.PACKAGE_VERSION || ''
   return (
     <footer className="w-full mt-10 sm:mt-14 border-t" style={{ borderColor: 'var(--border)', background: 'var(--bg-elevated)' }}>
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 lg:py-12">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 lg:gap-12">
-          <div className="col-span-2 md:col-span-1 space-y-3">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+          <div className="space-y-2">
             <div className="flex items-center gap-2">
-              <Link to="/" className="inline-flex items-center gap-2 text-lg font-bold" style={{ color: 'var(--text)' }}>
-                <span className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: 'var(--accent)' }}>
-                  <Zap size={16} color="var(--logo-icon, var(--accent-contrast, #fff))" strokeWidth={2.5} aria-hidden="true" />
-                </span>
-                <span>{SITE.name}</span>
+              <Link to="/" className="inline-flex items-center gap-2 text-base font-extrabold tracking-tight" style={{ color: 'var(--text)' }}>
+                <div className="w-6 h-6 rounded-lg flex items-center justify-center" style={{ background: 'var(--accent)' }}>
+                  <Zap size={14} color="var(--logo-icon, var(--accent-contrast, #fff))" strokeWidth={2.5} />
+                </div>
+                <span>SwiftShare</span>
               </Link>
-              {version && (
-                <Link to="/changelog" className="text-xs font-mono hover:underline" style={{ color: 'var(--text-3)' }}>
-                  v{version}
-                </Link>
-              )}
+              <Link
+                to="/changelog"
+                title="View product changelog"
+                className="text-xs font-mono opacity-70 hover:opacity-100 hover:text-[var(--accent)] hover:underline transition-all"
+              >
+                v{typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : (import.meta.env.PACKAGE_VERSION || '0.8.5')}
+              </Link>
             </div>
-            <p className="text-sm leading-relaxed" style={{ color: 'var(--text-3)' }}>
-              {SITE.summary} Everything is deleted after {LONGEST_EXPIRY} at most.
+            <p className="text-xs max-w-md" style={{ color: 'var(--text-3)' }}>
+              {SITE.summary} {PRIVACY_FACTS.short}
             </p>
-            <div className="flex items-center gap-2 pt-1">
-              {SOCIAL_LINKS.map(({ icon: SocialIcon, href, label }) => (
-                <a
-                  key={label}
-                  href={href}
-                  aria-label={label}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-9 h-9 inline-flex items-center justify-center rounded-xl border transition-colors hover:text-[var(--text)]"
-                  style={{ color: 'var(--text-3)', background: 'var(--bg-sunken)', borderColor: 'var(--border)' }}
-                >
-                  <SocialIcon size={16} aria-hidden="true" />
-                </a>
-              ))}
-            </div>
           </div>
 
-          <LinkColumn title="Product" links={PRODUCT_LINKS} />
-          <LinkColumn
-            title="Guides"
-            links={GUIDE_LINKS}
-            extra={(
-              <li>
-                <Link to="/guides" className="hover:underline font-medium" style={{ color: 'var(--accent)' }}>All guides</Link>
-              </li>
-            )}
-          />
-          <LinkColumn title="Trust" links={TRUST_LINKS} />
+          <div className="flex items-center gap-2">
+            {SOCIAL_LINKS.map(({ icon: SocialIcon, href, label, external }) => (
+              <a
+                key={label}
+                href={href}
+                aria-label={label}
+                {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                className="w-8 h-8 inline-flex items-center justify-center rounded-xl transition-all hover:scale-105 border border-[var(--border)]/40 hover:border-[var(--accent)]/40 hover:text-[var(--text)] flex-shrink-0"
+                style={{ color: 'var(--text-3)', background: 'var(--bg-sunken)' }}
+              >
+                <SocialIcon size={15} />
+              </a>
+            ))}
+          </div>
         </div>
 
-        <div className="mt-10 pt-6 border-t flex flex-col sm:flex-row items-center justify-between gap-3 text-sm" style={{ borderColor: 'var(--border)', color: 'var(--text-3)' }}>
-          <p>© {new Date().getFullYear()} {SITE.name}</p>
-          <Link to="/privacy" className="hover:underline text-center">{PRIVACY_FACTS.short}</Link>
+        <div className="mt-6 pt-5 border-t flex flex-col sm:flex-row items-center justify-between gap-3 text-xs" style={{ borderColor: 'var(--border)', color: 'var(--text-3)' }}>
+          <p>© {new Date().getFullYear()} SwiftShare</p>
+          <div className="flex items-center gap-3 sm:gap-4 flex-wrap">
+            <Link to="/join" className="hover:underline">Receive</Link>
+            <Link to="/faq" className="hover:underline">FAQ</Link>
+            <Link to="/security" className="hover:underline">Security</Link>
+            <Link to="/privacy" className="hover:underline">Privacy</Link>
+            <Link to="/terms" className="hover:underline">Terms</Link>
+            <Link to="/changelog" className="hover:underline">Changelog</Link>
+            <Link to="/report-abuse" className="hover:underline" style={{ color: 'var(--danger)' }}>Report abuse</Link>
+          </div>
         </div>
       </div>
     </footer>

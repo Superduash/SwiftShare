@@ -2,21 +2,38 @@ import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { visualizer } from 'rollup-plugin-visualizer'
-import { readFileSync } from 'fs'
+import { readFileSync, writeFileSync, existsSync } from 'fs'
 
 const pkg = JSON.parse(readFileSync('./package.json', 'utf-8'))
 
 function themeRegistryPlugin(siteUrl) {
+  const getMinifiedRegistry = () => {
+    const registryRaw = readFileSync('./src/theme/theme-registry.json', 'utf-8')
+    return JSON.stringify(JSON.parse(registryRaw))
+  }
   return {
     name: 'theme-registry-plugin',
+    configureServer(server) {
+      server.middlewares.use('/boot.js', (_req, res, next) => {
+        if (!existsSync('./public/boot.js')) return next()
+        const raw = readFileSync('./public/boot.js', 'utf-8')
+        res.setHeader('Content-Type', 'application/javascript; charset=utf-8')
+        res.end(raw.replace('__THEME_REGISTRY__', () => getMinifiedRegistry()))
+      })
+    },
     transformIndexHtml(html) {
-      const registryRaw = readFileSync('./src/theme/theme-registry.json', 'utf-8')
-      const minified = JSON.stringify(JSON.parse(registryRaw))
-      let res = html.replace('__THEME_REGISTRY__', () => minified)
+      let res = html.replace('__THEME_REGISTRY__', () => getMinifiedRegistry())
       if (siteUrl) {
         res = res.replaceAll('%VITE_SITE_URL%', siteUrl)
       }
       return res
+    },
+    writeBundle() {
+      const bootOut = './dist/boot.js'
+      if (existsSync(bootOut)) {
+        const raw = readFileSync(bootOut, 'utf-8')
+        writeFileSync(bootOut, raw.replace('__THEME_REGISTRY__', () => getMinifiedRegistry()), 'utf-8')
+      }
     }
   }
 }
@@ -86,15 +103,15 @@ export default defineConfig(({ mode, isSsrBuild }) => {
           categories: ["productivity", "utilities"],
           screenshots: [
             {
-              src: "/screenshot-desktop.png",
+              src: "/screenshot-desktop.webp",
               sizes: "1280x720",
-              type: "image/png",
+              type: "image/webp",
               form_factor: "wide"
             },
             {
-              src: "/screenshot-mobile.png",
+              src: "/screenshot-mobile.webp",
               sizes: "720x1280",
-              type: "image/png"
+              type: "image/webp"
             }
           ]
         },
@@ -119,6 +136,7 @@ export default defineConfig(({ mode, isSsrBuild }) => {
     ].filter(Boolean),
     define: {
       'import.meta.env.PACKAGE_VERSION': JSON.stringify(pkg.version),
+      __APP_VERSION__: JSON.stringify(pkg.version),
     },
     server: {
       port: 5173,

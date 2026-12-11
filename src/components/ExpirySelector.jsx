@@ -1,11 +1,7 @@
 import React, { memo, useCallback } from 'react'
 import { Clock } from 'lucide-react'
 
-const OPTIONS = [
-  { value: 10,  label: '10 min', desc: 'Quick' },
-  { value: 60,  label: '1 hour',  desc: 'Standard' },
-  { value: 300, label: '5 hours', desc: 'Extended' },
-]
+import { EXPIRY_OPTIONS as OPTIONS } from '../content/site'
 
 // Memoized option button to prevent re-renders
 const ExpiryOption = memo(({ opt, active, onChange }) => {

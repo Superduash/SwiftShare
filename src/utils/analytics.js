@@ -6,7 +6,9 @@
  * - Excludes admin navigation and authenticated admin sessions.
  */
 
-const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '')
+import { resolveBackendUrl } from '../config/env'
+
+const API_BASE = resolveBackendUrl()
 
 function getUUID() {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) {

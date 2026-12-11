@@ -138,8 +138,8 @@ async function runAudit() {
 
   // 4. Contrast checks table
   console.log('\n--- Contrast & Accessibility Audit ---')
-  console.log('Theme          Mode   text/bg (>=7)  text-2/bg (>=4.5)  accent-text/bg (>=4.5)  on-accent (>=4.5)  input-border (>=3)')
-  console.log('----------------------------------------------------------------------------------------------------------------')
+  console.log('Theme          Mode   text/bg (>=7)  text-2/bg (>=4.5)  text-3/bg (>=4.5)  text-4/bg (>=4.5)  accent-text/bg (>=4.5)  on-accent (>=4.5)  input-border (>=3)')
+  console.log('--------------------------------------------------------------------------------------------------------------------------------------------------------')
 
   for (const regTheme of registry.themes) {
     const id = regTheme.id
@@ -148,18 +148,22 @@ async function runAudit() {
 
     const crTextBg = contrastRatio(t['--text'], t['--bg'])
     const crText2Bg = contrastRatio(t['--text-2'], t['--bg'])
+    const crText3Bg = contrastRatio(t['--text-3'], t['--bg'])
+    const crText4Bg = contrastRatio(t['--text-4'], t['--bg'])
     const crAccentText = contrastRatio(t['--accent-text'], t['--bg'])
     const crOnAccent = contrastRatio(t['--on-accent'], t['--accent-fill'])
     const crInputBorder = contrastRatio(t['--input-border'], t['--bg'])
 
     const failText = crTextBg < 7
     const failText2 = crText2Bg < 4.5
+    const failText3 = crText3Bg < 4.5
+    const failText4 = crText4Bg < 4.5
     const failAccentText = crAccentText < 4.5
     const failOnAccent = crOnAccent < 4.5
     const isNew = ['lilac', 'mint', 'ember'].includes(id)
     const failBorder = crInputBorder < 3
 
-    if (failText || failText2 || failAccentText || failOnAccent || (isNew && failBorder)) {
+    if (failText || failText2 || failText3 || failText4 || failAccentText || failOnAccent || (isNew && failBorder)) {
       hasErrors = true
     }
 
@@ -168,6 +172,8 @@ async function runAudit() {
       `${id.padEnd(14)} ${regTheme.mode.padEnd(6)} ` +
       `${fmt(crTextBg, !failText)}   ` +
       `${fmt(crText2Bg, !failText2)}      ` +
+      `${fmt(crText3Bg, !failText3)}      ` +
+      `${fmt(crText4Bg, !failText4)}      ` +
       `${fmt(crAccentText, !failAccentText)}          ` +
       `${fmt(crOnAccent, !failOnAccent)}       ` +
       `${fmt(crInputBorder, !failBorder)}`

@@ -1,45 +1,12 @@
 import React, { createContext, useContext, useEffect, useRef, useState, useCallback, useMemo } from 'react'
 import { io } from 'socket.io-client'
-import { isLocalRuntimeHost, targetsLoopback, normalizeUrl, rewriteLoopbackUrlForLanRuntime } from '../utils/network'
+import { resolveBackendUrl } from '../config/env'
+import { targetsLoopback } from '../utils/network'
 
 const SocketContext = createContext(null)
 
 function getSocketUrl() {
-  const runtimeHost = typeof window !== 'undefined' ? window.location.hostname : ''
-  const runtimeIsLocal = isLocalRuntimeHost(runtimeHost)
-
-  // Priority 1: In local development, use same-origin (Vite proxy handles routing)
-  if (typeof window !== 'undefined' && isLocalRuntimeHost(runtimeHost)) {
-    const url = window.location.origin
-    if (import.meta.env.DEV) console.log('[SocketContext] Using same-origin for local dev (Vite proxy):', url)
-    return url
-  }
-
-  // Priority 2: VITE_SOCKET_URL or VITE_API_URL for production
-  const envSocketUrl = import.meta.env.VITE_SOCKET_URL
-  const envApiUrl = import.meta.env.VITE_API_URL
-  
-  const envUrl = envSocketUrl || envApiUrl
-  
-  if (envUrl && envUrl.trim()) {
-    const candidate = normalizeUrl(envUrl)
-    const rewrittenLanUrl = rewriteLoopbackUrlForLanRuntime(candidate)
-    if (rewrittenLanUrl) {
-      if (import.meta.env.DEV) console.log('[SocketContext] Using LAN-rewritten URL:', rewrittenLanUrl)
-      return rewrittenLanUrl
-    }
-    if (import.meta.env.DEV) console.log('[SocketContext] Using env URL:', candidate)
-    return candidate
-  }
-
-  // Priority 3: Same-origin fallback
-  if (typeof window !== 'undefined') {
-    if (import.meta.env.DEV) console.log('[SocketContext] Using same-origin fallback:', window.location.origin)
-    return window.location.origin
-  }
-
-  if (import.meta.env.DEV) console.warn('[SocketContext] No valid socket URL found, returning empty string')
-  return ''
+  return resolveBackendUrl({ preferSocketEnv: true })
 }
 
 function normalizeCode(code) {

@@ -56,8 +56,8 @@ class RouteErrorBoundary extends Component {
       if (this.state.isChunkError) {
         return (
           <div style={{ minHeight: 'calc(var(--app-vh) * 100)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: 'var(--bg)', gap: '16px', padding: '20px', textAlign: 'center' }}>
-            <p style={{ color: 'var(--text)', fontWeight: 600, fontSize: '1.1rem' }}>⚡ Update Available</p>
-            <p style={{ color: 'var(--text-3)', fontSize: '13px' }}>SwiftShare has been updated. Please reload to get the latest version.</p>
+            <p style={{ color: 'var(--text)', fontWeight: 600, fontSize: '1.1rem' }}>Update ready. Reload to use it.</p>
+            <p style={{ color: 'var(--text-3)', fontSize: '13px' }}>A new version of SwiftShare is available.</p>
             <button style={{ padding: '10px 24px', background: 'var(--accent)', color: 'var(--accent-contrast, #fff)', border: 'none', borderRadius: '8px', cursor: 'pointer', fontWeight: 600 }} onClick={() => window.location.reload()}>Reload Now</button>
           </div>
         )
@@ -87,23 +87,13 @@ const DownloadPage = lazy(() => import('./pages/DownloadPage'))
 const AdminLogin = lazy(() => import('./pages/admin/AdminLogin'))
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'))
 
-// Lazy — SEO content pages
-const HowItWorksPage = lazy(() => import('./pages/content/HowItWorksPage'))
-const NoSignupPage = lazy(() => import('./pages/content/NoSignupPage'))
-const QrSharePage = lazy(() => import('./pages/content/QrSharePage'))
-const SelfDestructPage = lazy(() => import('./pages/content/SelfDestructPage'))
-const PasswordProtectedPage = lazy(() => import('./pages/content/PasswordProtectedPage'))
-const SnippetSharePage = lazy(() => import('./pages/content/SnippetSharePage'))
-const OnlineClipboardPage = lazy(() => import('./pages/content/OnlineClipboardPage'))
-const AirDropAlternativePage = lazy(() => import('./pages/content/AirDropAlternativePage'))
+// Lazy — core info & legal pages
 const SecurityPage = lazy(() => import('./pages/content/SecurityPage'))
 const FaqPage = lazy(() => import('./pages/content/FaqPage'))
 const PrivacyPage = lazy(() => import('./pages/content/PrivacyPage'))
 const TermsPage = lazy(() => import('./pages/content/TermsPage'))
 const ReportAbusePage = lazy(() => import('./pages/content/ReportAbusePage'))
 const ChangelogPage = lazy(() => import('./pages/ChangelogPage'))
-const GuidePage = lazy(() => import('./pages/GuidePage'))
-const GuidesIndexPage = lazy(() => import('./pages/GuidesIndexPage'))
 
 import { trackPageView } from './utils/analytics'
 
@@ -133,7 +123,7 @@ function RouteTracker() {
 
 // ── Page transition wrapper ──────────────────
 const pageVariants = {
-  initial: { opacity: 0 },
+  initial: { opacity: 1 },
   animate: {
     opacity: 1,
     transition: { duration: 0.16, ease: 'easeOut' }
@@ -195,19 +185,7 @@ function AnimatedRoutes() {
           <Route path="/download/:code" element={<PageWrapper><DownloadPage /></PageWrapper>} />
           <Route path="/expired" element={<PageWrapper><ExpiredPage /></PageWrapper>} />
           
-          {/* Informational & SEO Content Pages */}
-          <Route path="/how-it-works" element={<PageWrapper><HowItWorksPage /></PageWrapper>} />
-          <Route path="/send-files-without-signup" element={<PageWrapper><NoSignupPage /></PageWrapper>} />
-          <Route path="/share-files-with-qr-code" element={<PageWrapper><QrSharePage /></PageWrapper>} />
-          <Route path="/self-destructing-file-sharing" element={<PageWrapper><SelfDestructPage /></PageWrapper>} />
-          <Route path="/password-protected-file-transfer" element={<PageWrapper><PasswordProtectedPage /></PageWrapper>} />
-          <Route path="/share-text-and-code-snippets" element={<PageWrapper><SnippetSharePage /></PageWrapper>} />
-          <Route path="/online-clipboard" element={<PageWrapper><OnlineClipboardPage /></PageWrapper>} />
-          <Route path="/airdrop-alternative" element={<PageWrapper><AirDropAlternativePage /></PageWrapper>} />
-          <Route path="/guides" element={<PageWrapper><GuidesIndexPage /></PageWrapper>} />
-          <Route path="/send/:slug" element={<PageWrapper><GuidePage /></PageWrapper>} />
-          <Route path="/alternatives/:slug" element={<PageWrapper><GuidePage /></PageWrapper>} />
-          <Route path="/use-cases/:slug" element={<PageWrapper><GuidePage /></PageWrapper>} />
+          {/* Core info & legal pages */}
           <Route path="/security" element={<PageWrapper><SecurityPage /></PageWrapper>} />
           <Route path="/faq" element={<PageWrapper><FaqPage /></PageWrapper>} />
           <Route path="/privacy" element={<PageWrapper><PrivacyPage /></PageWrapper>} />

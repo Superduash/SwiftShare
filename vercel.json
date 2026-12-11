@@ -3,32 +3,12 @@
   "trailingSlash": false,
   "rewrites": [
     { "source": "/join", "destination": "/join.html" },
-    { "source": "/how-it-works", "destination": "/how-it-works.html" },
-    { "source": "/online-clipboard", "destination": "/online-clipboard.html" },
-    { "source": "/send-files-without-signup", "destination": "/send-files-without-signup.html" },
-    { "source": "/share-files-with-qr-code", "destination": "/share-files-with-qr-code.html" },
-    { "source": "/self-destructing-file-sharing", "destination": "/self-destructing-file-sharing.html" },
-    { "source": "/password-protected-file-transfer", "destination": "/password-protected-file-transfer.html" },
-    { "source": "/share-text-and-code-snippets", "destination": "/share-text-and-code-snippets.html" },
-    { "source": "/airdrop-alternative", "destination": "/airdrop-alternative.html" },
     { "source": "/security", "destination": "/security.html" },
     { "source": "/faq", "destination": "/faq.html" },
     { "source": "/privacy", "destination": "/privacy.html" },
     { "source": "/terms", "destination": "/terms.html" },
     { "source": "/report-abuse", "destination": "/report-abuse.html" },
     { "source": "/changelog", "destination": "/changelog.html" },
-    { "source": "/guides", "destination": "/guides.html" },
-    { "source": "/send/iphone-to-windows", "destination": "/send/iphone-to-windows.html" },
-    { "source": "/send/android-to-mac", "destination": "/send/android-to-mac.html" },
-    { "source": "/send/pc-to-phone", "destination": "/send/pc-to-phone.html" },
-    { "source": "/send/mac-to-android", "destination": "/send/mac-to-android.html" },
-    { "source": "/send/phone-to-phone", "destination": "/send/phone-to-phone.html" },
-    { "source": "/alternatives/wetransfer", "destination": "/alternatives/wetransfer.html" },
-    { "source": "/alternatives/email-yourself", "destination": "/alternatives/email-yourself.html" },
-    { "source": "/alternatives/usb-cable", "destination": "/alternatives/usb-cable.html" },
-    { "source": "/use-cases/print-from-a-public-computer", "destination": "/use-cases/print-from-a-public-computer.html" },
-    { "source": "/use-cases/send-a-password-once", "destination": "/use-cases/send-a-password-once.html" },
-    { "source": "/use-cases/screenshots-phone-to-pc", "destination": "/use-cases/screenshots-phone-to-pc.html" },
     { "source": "/sender/:code", "destination": "/index.html" },
     { "source": "/g/:code", "destination": "/index.html" },
     { "source": "/s/:code", "destination": "/index.html" },
@@ -153,7 +133,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' fonts.googleapis.com; font-src fonts.gstatic.com; connect-src 'self' https: wss:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; frame-src 'self' https:; object-src 'none';"
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' fonts.googleapis.com; font-src 'self' fonts.gstatic.com; connect-src 'self' https: wss:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; frame-src 'self' https:; object-src 'none';"
         }
       ]
     }

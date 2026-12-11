@@ -65,6 +65,13 @@ export default {
           900: '#181614',
         },
       },
+      zIndex: {
+        base: '0',
+        nav: '40',
+        overlay: '60',
+        modal: '80',
+        toast: '100',
+      },
       borderRadius: {
         '2xl': '16px',
         '3xl': '20px',

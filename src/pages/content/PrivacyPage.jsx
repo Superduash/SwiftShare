@@ -1,49 +1,66 @@
 import React from 'react'
+import { Link } from 'react-router-dom'
 import ContentPageLayout from '../../components/ContentPageLayout'
+import { PRIVACY_FACTS, expiryList } from '../../content/site'
 
 export default function PrivacyPage() {
   return (
     <ContentPageLayout
       title="Privacy Policy"
-      seoTitle="Privacy Policy — SwiftShare"
-      description="SwiftShare privacy commitments: zero personal data profiling, full DNT/GPC compliance, masked IP logging, and automated file purging."
-      badge="Privacy Policy"
+      seoTitle="Privacy Policy | SwiftShare"
+      description="Exactly what SwiftShare stores about transfers and visits, how long, and how to turn visit counting off."
+      badge="Privacy"
       badgeColor="var(--success)"
     >
       <section className="space-y-6 text-xs sm:text-sm leading-relaxed" style={{ color: 'var(--text-2)' }}>
+        <p className="text-sm sm:text-base" style={{ color: 'var(--text)' }}>
+          {PRIVACY_FACTS.short} Here is what we store, why we store it, and how to turn visit counting off.
+        </p>
+
         <div>
           <h2 className="text-lg sm:text-xl font-bold mb-2" style={{ color: 'var(--text)' }}>
-            1. Information We Do Not Collect
+            1. Information we do not collect
           </h2>
           <p>
-            SwiftShare does not require user accounts, email addresses, phone numbers, or credit card details. We do not use persistent cross-site tracking cookies, third-party analytics trackers, or advertising fingerprinting.
+            SwiftShare does not require accounts, email addresses, phone numbers, or payment details. We do not load third-party ad networks, third-party analytics scripts, or cross-site tracking cookies.
           </p>
         </div>
 
         <div>
           <h2 className="text-lg sm:text-xl font-bold mb-2" style={{ color: 'var(--text)' }}>
-            2. Temporary File Storage
+            2. Temporary file and text storage
           </h2>
           <p>
-            Files uploaded to SwiftShare are stored on secure cloud object storage (Cloudflare R2) solely to facilitate transfer to the designated recipient. Files are automatically and irreversibly deleted when the expiration timer expires (10m, 1h, 5h) or immediately upon download if Burn Mode is active.
+            {PRIVACY_FACTS.transfers} Transfers expire automatically after {expiryList()}, or right after the first download when Burn mode is on.
+          </p>
+          <p className="mt-2">
+            {PRIVACY_FACTS.encryption}
           </p>
         </div>
 
         <div>
           <h2 className="text-lg sm:text-xl font-bold mb-2" style={{ color: 'var(--text)' }}>
-            3. IP Masking &amp; Server Logs
+            3. Visit counts (what our analytics sends)
           </h2>
-          <p>
-            For abuse prevention, rate limiting, and subnet-based nearby sharing, server logs record network metadata. Client IP addresses are masked (e.g. 192.168.x.x / 2001:0db8::x) and never shared with advertisers or third parties.
+          <p className="mb-2">
+            When you open a page, SwiftShare sends a first-party page-view beacon to our own backend. No third party receives this data. Each beacon includes:
+          </p>
+          <ul className="list-disc pl-5 space-y-1">
+            {PRIVACY_FACTS.analytics.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+          <p className="mt-2">
+            Page-view records are kept for {PRIVACY_FACTS.analyticsRetentionDays} days. Retained IP addresses on expired transfer records are scrubbed after 30 days.
           </p>
         </div>
 
         <div>
           <h2 className="text-lg sm:text-xl font-bold mb-2" style={{ color: 'var(--text)' }}>
-            4. Do Not Track (DNT) and Global Privacy Control (GPC)
+            4. Opting out of visit counting
           </h2>
           <p>
-            SwiftShare honors browser DNT (Do Not Track) and GPC (Global Privacy Control) headers. Client-side route beacons are immediately suppressed when privacy signals are detected.
+            {PRIVACY_FACTS.optOut}
           </p>
         </div>
 
@@ -52,7 +69,7 @@ export default function PrivacyPage() {
             5. Contact
           </h2>
           <p>
-            For privacy inquiries or deletion requests, visit our <a href="/report-abuse" className="underline font-semibold" style={{ color: 'var(--accent)' }}>Report Abuse</a> page.
+            For privacy questions or removal requests, use our <Link to="/report-abuse" className="underline font-semibold" style={{ color: 'var(--accent)' }}>Report abuse</Link> page.
           </p>
         </div>
       </section>

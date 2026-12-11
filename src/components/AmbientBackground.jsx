@@ -8,26 +8,15 @@ function makeRand(seed) {
   return () => { s = Math.imul(s, 1664525) + 1013904223 >>> 0; return s / 0xffffffff }
 }
 
-// Particles always render at 100% density unless user explicitly disables via settings
+// Cap particles on mobile and low-end devices.
 function getParticleDensity() {
+  if (typeof window === 'undefined') return 0
+  const isMobile = window.innerWidth < 768
+  const cores = typeof navigator !== 'undefined' ? (navigator.hardwareConcurrency || 8) : 8
+  const isLowEnd = cores <= 4
+  if (isMobile && isLowEnd) return 0.35
+  if (isMobile || isLowEnd) return 0.55
   return 1.0
-}
-
-/* ═══════════════════════════════════════════════════════════════
-   PARTICLE HOOK — Uses Web Animations API instead of CSS @keyframes
-   
-   WHY: CSS @keyframes with var() custom properties (--max-opacity, 
-   --drift, --rise, etc.) don't work in Firefox. The Web Animations 
-   API works identically in Chrome, Firefox, Edge, and Safari.
-   ═══════════════════════════════════════════════════════════════ */
-
-function useParticleAnimation(ref, keyframes, options) {
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const anim = el.animate(keyframes, options)
-    return () => anim.cancel()
-  }, [])
 }
 
 /* ── Single Petal (Web Animations API) ── */
@@ -711,6 +700,9 @@ export default memo(function AmbientBackground({ theme: themeProp }) {
   const [reducedMotion, setReducedMotion] = useState(
     () => document.body.classList.contains('reduce-motion') || getSettings().reducedMotion
   )
+  const [tabHidden, setTabHidden] = useState(
+    () => typeof document !== 'undefined' && document.hidden
+  )
 
   useEffect(() => {
     // MutationObserver fires synchronously in the microtask checkpoint right after
@@ -719,10 +711,17 @@ export default memo(function AmbientBackground({ theme: themeProp }) {
       setReducedMotion(document.body.classList.contains('reduce-motion'))
     })
     observer.observe(document.body, { attributes: true, attributeFilter: ['class'] })
-    return () => observer.disconnect()
+
+    const onVisibility = () => setTabHidden(document.hidden)
+    document.addEventListener('visibilitychange', onVisibility)
+
+    return () => {
+      observer.disconnect()
+      document.removeEventListener('visibilitychange', onVisibility)
+    }
   }, [])
 
-  if (reducedMotion) return null
+  if (reducedMotion || tabHidden) return null
 
   const Scene = SCENES[theme]
   if (!Scene) return null
