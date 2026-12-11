@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { Shield, ShieldCheck, ShieldAlert, X, Copy, Check, QrCode, Key, Download, RefreshCw, AlertTriangle } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { fetch2FAStatus, setup2FA, verify2FA, disable2FA } from '../../services/adminApi'
+import { fetch2FAStatus, setup2FA, verify2FA, disable2FA, regenerateBackupCodes } from '../../services/adminApi'
 
 export default function TwoFactorModal({ isOpen, onClose, onStatusChange }) {
   const [status, setStatus] = useState({ enabled: false, confirmedAt: null, backupCodesRemaining: 0 })
@@ -19,6 +19,13 @@ export default function TwoFactorModal({ isOpen, onClose, onStatusChange }) {
   const [disableCode, setDisableCode] = useState('')
   const [disabling, setDisabling] = useState(false)
   const [setupPassword, setSetupPassword] = useState('')
+
+  // Regenerate backup codes flow
+  const [showRegenConfirm, setShowRegenConfirm] = useState(false)
+  const [regenPassword, setRegenPassword] = useState('')
+  const [regenCode, setRegenCode] = useState('')
+  const [regenerating, setRegenerating] = useState(false)
+  const [regenCodes, setRegenCodes] = useState(null)
 
   const loadStatus = async () => {
     setLoading(true)
@@ -91,18 +98,18 @@ export default function TwoFactorModal({ isOpen, onClose, onStatusChange }) {
     setTimeout(() => setCopiedKey(false), 2000)
   }
 
-  const handleCopyCodes = () => {
-    if (!setupData?.backupCodes) return
-    const text = setupData.backupCodes.join('\n')
+  const handleCopyCodes = (codes = setupData?.backupCodes) => {
+    if (!codes?.length) return
+    const text = codes.join('\n')
     navigator.clipboard.writeText(text)
     setCopiedCodes(true)
     toast.success('Backup codes copied')
     setTimeout(() => setCopiedCodes(false), 2000)
   }
 
-  const handleDownloadCodes = () => {
-    if (!setupData?.backupCodes) return
-    const content = `SwiftShare Admin Backup Recovery Codes\nGenerated: ${new Date().toISOString()}\n\nEach code can only be used once:\n\n${setupData.backupCodes.join('\n')}\n\nKeep these codes in a secure, confidential place.`
+  const handleDownloadCodes = (codes = setupData?.backupCodes) => {
+    if (!codes?.length) return
+    const content = `SwiftShare Admin Backup Recovery Codes\nGenerated: ${new Date().toISOString()}\n\nEach code can only be used once:\n\n${codes.join('\n')}\n\nKeep these codes in a secure, confidential place.`
     const blob = new Blob([content], { type: 'text/plain;charset=utf-8' })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
@@ -111,6 +118,31 @@ export default function TwoFactorModal({ isOpen, onClose, onStatusChange }) {
     a.click()
     URL.revokeObjectURL(url)
     toast.success('Backup codes downloaded')
+  }
+
+  const handleRegenerateCodes = async (e) => {
+    e.preventDefault()
+    if (!regenPassword.trim() && !regenCode.trim()) {
+      toast.error('Enter admin password or 2FA code to confirm')
+      return
+    }
+    setRegenerating(true)
+    try {
+      const data = await regenerateBackupCodes({
+        password: regenPassword.trim(),
+        token: regenCode.trim(),
+      })
+      setRegenCodes(data.backupCodes || [])
+      setShowRegenConfirm(false)
+      setRegenPassword('')
+      setRegenCode('')
+      toast.success('New backup codes generated')
+      await loadStatus()
+    } catch (err) {
+      toast.error(err.response?.data?.error || 'Failed to regenerate backup codes')
+    } finally {
+      setRegenerating(false)
+    }
   }
 
   const handleDisable = async (e) => {
@@ -178,6 +210,108 @@ export default function TwoFactorModal({ isOpen, onClose, onStatusChange }) {
             <RefreshCw className="w-6 h-6 animate-spin text-[var(--accent)]" />
             <span className="text-xs">Checking security status...</span>
           </div>
+        ) : regenCodes ? (
+          /* Newly regenerated backup codes */
+          <div className="flex flex-col gap-4">
+            <div className="p-4 rounded-2xl bg-[var(--success)]/10 border border-[var(--success)]/20">
+              <h4 className="text-sm font-semibold text-[var(--text)]">New Backup Recovery Codes</h4>
+              <p className="text-xs text-[var(--text-2)] mt-1">
+                Previous unused backup codes have been replaced. Save these in a safe place. Each code works once.
+              </p>
+            </div>
+            <div className="p-3.5 rounded-2xl bg-[var(--surface)] border border-[var(--border)]">
+              <div className="grid grid-cols-2 gap-1.5 font-mono text-xs">
+                {regenCodes.map((code, idx) => (
+                  <div key={idx} className="px-2.5 py-1.5 rounded-lg bg-[var(--bg)] border border-[var(--border)] text-center tracking-wider text-[var(--text)]">
+                    {code}
+                  </div>
+                ))}
+              </div>
+              <div className="flex items-center gap-2 mt-3">
+                <button
+                  type="button"
+                  onClick={() => handleCopyCodes(regenCodes)}
+                  className="flex-1 py-2 px-3 rounded-xl bg-[var(--bg)] hover:bg-[var(--surface-hover)] border border-[var(--border)] text-xs font-semibold flex items-center justify-center gap-1.5"
+                >
+                  {copiedCodes ? <Check className="w-3.5 h-3.5 text-[var(--success)]" /> : <Copy className="w-3.5 h-3.5" />}
+                  Copy all
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleDownloadCodes(regenCodes)}
+                  className="flex-1 py-2 px-3 rounded-xl bg-[var(--bg)] hover:bg-[var(--surface-hover)] border border-[var(--border)] text-xs font-semibold flex items-center justify-center gap-1.5"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  Download (.txt)
+                </button>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setRegenCodes(null)}
+              className="w-full py-2.5 px-4 rounded-xl bg-[var(--accent)] text-[var(--accent-contrast)] text-xs font-semibold cursor-pointer"
+            >
+              Done
+            </button>
+          </div>
+        ) : showRegenConfirm ? (
+          /* Confirm regenerating backup codes */
+          <form onSubmit={handleRegenerateCodes} className="flex flex-col gap-4">
+            <div className="p-4 rounded-2xl bg-[var(--accent-soft)] border border-[var(--accent)]/20">
+              <h4 className="text-sm font-semibold text-[var(--text)]">Regenerate Backup Codes?</h4>
+              <p className="text-xs text-[var(--text-2)] mt-1">
+                This replaces any remaining unused backup codes with 8 new codes. Enter your admin password or a 6-digit 2FA code to confirm.
+              </p>
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label className="text-xs font-medium text-[var(--text-2)]">Admin Password</label>
+              <input
+                type="password"
+                value={regenPassword}
+                onChange={(e) => setRegenPassword(e.target.value)}
+                placeholder="Enter admin password"
+                className="w-full px-3.5 py-2.5 bg-[var(--surface)] border border-[var(--border)] rounded-xl text-sm text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
+                autoComplete="current-password"
+              />
+            </div>
+            <div className="flex items-center gap-3 text-xs text-[var(--text-3)]">
+              <div className="flex-1 h-px bg-[var(--border)]" />
+              <span>OR</span>
+              <div className="flex-1 h-px bg-[var(--border)]" />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label className="text-xs font-medium text-[var(--text-2)]">Current 2FA Code</label>
+              <input
+                type="text"
+                inputMode="numeric"
+                maxLength={6}
+                value={regenCode}
+                onChange={(e) => setRegenCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                placeholder="000000"
+                className="w-full px-3.5 py-2.5 bg-[var(--surface)] border border-[var(--border)] rounded-xl text-sm font-mono tracking-widest text-center text-[var(--text)] focus:outline-none focus:border-[var(--accent)]"
+              />
+            </div>
+            <div className="pt-2 flex gap-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowRegenConfirm(false)
+                  setRegenPassword('')
+                  setRegenCode('')
+                }}
+                className="flex-1 py-2.5 px-4 rounded-xl bg-[var(--surface)] hover:bg-[var(--surface-hover)] border border-[var(--border)] text-xs font-semibold text-[var(--text)] cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={regenerating || (!regenPassword.trim() && !regenCode.trim())}
+                className="flex-1 py-2.5 px-4 rounded-xl bg-[var(--accent)] text-[var(--accent-contrast)] text-xs font-semibold disabled:opacity-50 cursor-pointer"
+              >
+                {regenerating ? 'Generating...' : 'Generate New Codes'}
+              </button>
+            </div>
+          </form>
         ) : status.enabled && !setupData && !showDisableConfirm ? (
           /* State 1: 2FA is currently ENABLED */
           <div className="flex flex-col gap-5">
@@ -205,11 +339,20 @@ export default function TwoFactorModal({ isOpen, onClose, onStatusChange }) {
               </div>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-[var(--surface)] border border-[var(--border)] flex items-center justify-between text-xs">
-              <span className="text-[var(--text-2)]">Remaining Backup Recovery Codes:</span>
-              <span className="font-mono font-bold px-2 py-0.5 rounded-lg bg-[var(--surface-card)] border border-[var(--border)] text-[var(--text)]">
-                {status.backupCodesRemaining} available
-              </span>
+            <div className="p-3.5 rounded-2xl bg-[var(--surface)] border border-[var(--border)] flex items-center justify-between gap-2 text-xs">
+              <span className="text-[var(--text-2)]">Backup Recovery Codes:</span>
+              <div className="flex items-center gap-2">
+                <span className="font-mono font-bold px-2 py-0.5 rounded-lg bg-[var(--surface-card)] border border-[var(--border)] text-[var(--text)]">
+                  {status.backupCodesRemaining} available
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowRegenConfirm(true)}
+                  className="px-2.5 py-1 rounded-lg bg-[var(--accent-soft)] text-[var(--accent)] hover:opacity-90 font-semibold transition-opacity cursor-pointer"
+                >
+                  Regenerate
+                </button>
+              </div>
             </div>
 
             <div className="pt-2 flex flex-col sm:flex-row gap-2.5">

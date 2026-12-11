@@ -61,6 +61,11 @@ export async function disable2FA(payload = {}) {
   return res.data
 }
 
+export async function regenerateBackupCodes(payload = {}) {
+  const res = await adminClient.post('/2fa/backup-codes/regenerate', payload)
+  return res.data
+}
+
 export async function checkAdminSession() {
   const res = await adminClient.get('/session')
   return res.data
