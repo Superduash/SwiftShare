@@ -360,7 +360,9 @@ export default function TransfersPanel({ range = '7d' }) {
                 </h3>
               </div>
               <button
+                type="button"
                 onClick={() => setSelectedTransfer(null)}
+                aria-label="Close transfer details"
                 className="p-1 rounded-lg hover:bg-[var(--surface-hover)] text-[var(--text-3)]"
               >
                 <X className="w-5 h-5" />

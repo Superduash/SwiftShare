@@ -73,7 +73,7 @@ export default function TwoFactorModal({ isOpen, onClose, onStatusChange }) {
     setVerifying(true)
     try {
       await verify2FA(verificationCode.trim())
-      toast.success('Two-factor authentication activated!')
+      toast.success('Two-factor authentication enabled')
       setSetupData(null)
       await loadStatus()
     } catch (err) {
@@ -164,7 +164,9 @@ export default function TwoFactorModal({ isOpen, onClose, onStatusChange }) {
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Close two-factor authentication modal"
             className="p-1.5 rounded-xl hover:bg-[var(--surface-hover)] text-[var(--text-3)] hover:text-[var(--text)] transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />

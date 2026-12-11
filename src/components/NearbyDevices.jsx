@@ -252,9 +252,9 @@ function NearbyDevices({ currentTransferCode = '', currentFilename = '' }) {
         applyDevices(res.devices, isManual)
         if (isManual) {
           if (res.devices.length > 0) {
-            toast.success(`Found ${res.devices.length} local transfer${res.devices.length > 1 ? 's' : ''}!`, { id: 'nearby-sync', duration: 1800 })
+            toast.success(`Found ${res.devices.length} local transfer${res.devices.length > 1 ? 's' : ''}`, { id: 'nearby-sync', duration: 1800 })
           } else {
-            toast('No active local transfers found', { id: 'nearby-sync', icon: '📡', duration: 1600 })
+            toast('No active local transfers found', { id: 'nearby-sync', duration: 1600 })
           }
         }
       }

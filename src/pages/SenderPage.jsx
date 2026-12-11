@@ -45,7 +45,7 @@ function buildShareMessage(fileLabel, shareLink) {
   const title = `${fileLabel} — ready to download on SwiftShare`
   const text =
     `I'm sharing ${fileLabel} with you on SwiftShare — no account needed.\n\n` +
-    `Tap to download instantly:\n${shareLink}`
+    `Open to download:\n${shareLink}`
   return { title, text }
 }
 

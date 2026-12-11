@@ -2,6 +2,8 @@ User-agent: *
 Allow: /
 Disallow: /download/
 Disallow: /sender/
+Disallow: /g/
+Disallow: /s/
 Disallow: /expired
 Disallow: /admin
 Disallow: /api/

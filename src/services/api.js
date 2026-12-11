@@ -1,63 +1,8 @@
 import axios from 'axios'
 import { getBackendErrorMessage } from '../utils/errorMessages'
-import { isLocalRuntimeHost, targetsLoopback, normalizeUrl, rewriteLoopbackUrlForLanRuntime } from '../utils/network'
+import { resolveBackendUrl } from '../config/env'
 
-// ═══════════════════════════════════════════════════════════════════════════
-// ENVIRONMENT-AWARE API URL RESOLUTION (PRODUCTION SAFE)
-// ═══════════════════════════════════════════════════════════════════════════
-
-// If the page is HTTPS but the backend URL is HTTP (and not loopback),
-// rewrite to HTTPS to avoid mixed-content blocks.  Browsers silently block
-// HTTP fetches (especially media) from HTTPS pages, which produces a "no
-// supported source" error in <video>/<audio> with no console output.
-function ensureSecureForPage(urlValue) {
-  if (typeof window === 'undefined') return urlValue
-  if (window.location.protocol !== 'https:') return urlValue
-  if (typeof urlValue !== 'string' || !urlValue.startsWith('http://')) return urlValue
-  if (targetsLoopback(urlValue)) return urlValue
-  return urlValue.replace(/^http:/i, 'https:')
-}
-
-function getApiBaseUrl() {
-  // Priority 1: In local development, use same-origin (Vite proxy handles routing)
-  if (typeof window !== 'undefined') {
-    const hostname = window.location.hostname
-
-    // Local development - use Vite proxy
-    if (isLocalRuntimeHost(hostname)) {
-      if (import.meta.env.DEV) console.log('[API] Using same-origin for local dev (Vite proxy):', window.location.origin)
-      return window.location.origin
-    }
-  }
-
-  // Priority 2: Explicit VITE_API_URL from environment (production)
-  const envApiUrl = import.meta.env.VITE_API_URL
-  if (envApiUrl && envApiUrl.trim()) {
-    const candidate = ensureSecureForPage(normalizeUrl(envApiUrl))
-
-    if (typeof window !== 'undefined') {
-      const rewrittenLanUrl = rewriteLoopbackUrlForLanRuntime(candidate)
-      if (rewrittenLanUrl) {
-        if (import.meta.env.DEV) console.log('[API] Using LAN-rewritten URL:', rewrittenLanUrl)
-        return rewrittenLanUrl
-      }
-    }
-    
-    if (import.meta.env.DEV) console.log('[API] Using env URL:', candidate)
-    return candidate
-  }
-  
-  // Priority 3: Same-origin fallback for production
-  if (typeof window !== 'undefined') {
-    if (import.meta.env.DEV) console.log('[API] Using same-origin fallback:', window.location.origin)
-    return window.location.origin
-  }
-
-  // Fallback
-  return ''
-}
-
-const baseURL = getApiBaseUrl()
+const baseURL = resolveBackendUrl()
 
 const API = axios.create({
   baseURL,

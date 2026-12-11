@@ -5,7 +5,6 @@ import { Clock, Flame, FileQuestion, Home, ArrowRight, Search } from 'lucide-rea
 import { useSeo } from '../hooks/useSeo'
 
 const CODE_LENGTH = 6
-const VALID_CODE_CHARS = /[0-9A-Z]/
 
 const STATES = {
   expired: {

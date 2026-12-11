@@ -5,7 +5,7 @@ import { useDropzone } from 'react-dropzone'
 import {
   Upload, Plus, X, Flame, Shield, Zap, Clock, QrCode,
   ArrowRight, Clipboard, AlertTriangle, FileText, Lock, Eye, EyeOff,
-  GripVertical, ShieldCheck, Wifi, ChevronDown
+  GripVertical, ShieldCheck, Wifi
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 
@@ -26,8 +26,7 @@ import ContextMenu from '../components/ContextMenu'
 import { copyFileToClipboard, isImageFile, isTextFile } from '../utils/clipboard'
 import { useSeo } from '../hooks/useSeo'
 import Footer from '../components/Footer'
-import HomeHero from '../components/home/HomeHero'
-import HomeSections from '../components/home/HomeSections'
+import { expiryList } from '../content/site'
 
 const ShareTextModal = lazy(() => import('../components/ShareTextModal').catch(() => ({ default: () => null })))
 const BLOCKED_EXTS = new Set(['.exe', '.bat', '.sh', '.cmd', '.msi', '.scr', '.com', '.vbs', '.ps1', '.jar'])
@@ -35,12 +34,12 @@ const MAX_SIZE = 100 * 1024 * 1024 // 100MB total across all files
 const MAX_FILES = 10
 
 const FEATURES = [
-  { icon: Shield, title: 'No account', desc: 'Neither side signs up' },
-  { icon: Clock, title: 'Deletes itself', desc: 'After 10 min, 1 h or 5 h' },
-  { icon: Flame, title: 'One-time access', desc: 'Burn after the first download' },
-  { icon: QrCode, title: 'QR code', desc: 'Scan it with a phone camera' },
-  { icon: Zap, title: 'Live status', desc: 'See views and downloads' },
-  { icon: ShieldCheck, title: 'Encrypted in transit', desc: 'TLS, not end-to-end' },
+  { icon: Shield, title: 'No account', desc: 'Share without signing up' },
+  { icon: Clock, title: 'Auto-delete', desc: `Gone after ${expiryList()}` },
+  { icon: Flame, title: 'Burn mode', desc: 'Deleted after first download' },
+  { icon: QrCode, title: 'QR codes', desc: 'Scan with any camera' },
+  { icon: Zap, title: 'Live status', desc: 'Real-time transfer progress' },
+  { icon: ShieldCheck, title: 'Encrypted in transit', desc: 'TLS to Cloudflare R2, not end-to-end' },
 ]
 
 export default function HomePage() {
@@ -245,7 +244,7 @@ export default function HomePage() {
         }
 
         setFiles(combined)
-        toast.success(`${pastedFiles.length} file${pastedFiles.length > 1 ? 's' : ''} pasted!`)
+        toast.success(`${pastedFiles.length} file${pastedFiles.length > 1 ? 's' : ''} pasted`)
       }
     }
     window.addEventListener('paste', onPaste)
@@ -695,7 +694,15 @@ export default function HomePage() {
 
             {/* ═══ LEFT: Upload Zone (60%) ═══ */}
             <div className="lg:col-span-3">
-              <HomeHero />
+              {/* Hero text */}
+              <div className="mb-5">
+                <h1 className="font-display font-extrabold text-3xl sm:text-4xl lg:text-[42px] leading-tight mb-2" style={{ color: 'var(--text)' }}>
+                  Send files and text to any device with a 6-digit code
+                </h1>
+                <p className="text-sm sm:text-base max-w-2xl" style={{ color: 'var(--text-3)' }}>
+                  Drop a file or paste text. Open the code on your other device. It deletes itself after {expiryList()}. No account, no app.
+                </p>
+              </div>
 
               {/* Paste Confirm */}
               <AnimatePresence>
@@ -1153,7 +1160,6 @@ export default function HomePage() {
               {/* Receive section (mobile) */}
               <div className="mt-8 lg:hidden">
                 <div className="receive-beam-card-wrap w-full">
-                  <div className="receive-beam-card-glow" />
                   <button
                     type="button"
                     className="receive-beam-card-inner flex items-center justify-between p-4 group cursor-pointer"
@@ -1164,13 +1170,10 @@ export default function HomePage() {
                         <Clipboard size={18} style={{ color: 'var(--accent)' }} />
                       </div>
                       <div className="text-left">
-                        <p className="text-sm font-bold flex items-center gap-2" style={{ color: 'var(--text)' }}>
+                        <p className="text-sm font-bold" style={{ color: 'var(--text)' }}>
                           Receive a file
-                          <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded-md" style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}>
-                            Got a code?
-                          </span>
                         </p>
-                        <p className="text-xs" style={{ color: 'var(--text-3)' }}>Enter a 6-digit code to grab your file</p>
+                        <p className="text-xs" style={{ color: 'var(--text-3)' }}>Enter a 6-digit code to open a transfer</p>
                       </div>
                     </div>
                     <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 group-hover:translate-x-1 transition-transform" style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}>
@@ -1183,14 +1186,7 @@ export default function HomePage() {
 
             {/* ═══ RIGHT: Secondary info (40%) ═══ */}
             <div className="lg:col-span-2 mt-10 lg:mt-0 space-y-6">
-              {/* Receive CTA (desktop) */}
-              <motion.div
-                className="hidden lg:block receive-beam-card-wrap w-full"
-                initial={{ y: 10 }}
-                animate={{ y: 0 }}
-                transition={{ delay: 0.15 }}
-              >
-                <div className="receive-beam-card-glow" />
+              <div className="hidden lg:block receive-beam-card-wrap w-full">
                 <button
                   type="button"
                   className="receive-beam-card-inner flex items-center gap-3 p-4 group cursor-pointer"
@@ -1200,12 +1196,14 @@ export default function HomePage() {
                     <Clipboard size={18} style={{ color: 'var(--accent)' }} />
                   </div>
                   <div className="flex-1 text-left">
-                    <p className="text-sm font-bold" style={{ color: 'var(--text)' }}>Receive a file</p>
-                    <p className="text-xs" style={{ color: 'var(--text-3)' }}>Have a code? Enter it to open the transfer</p>
+                    <p className="text-sm font-bold" style={{ color: 'var(--text)' }}>
+                      Receive a file
+                    </p>
+                    <p className="text-xs" style={{ color: 'var(--text-3)' }}>Enter a 6-digit code to open a transfer</p>
                   </div>
                   <ArrowRight size={16} className="opacity-70 group-hover:opacity-100 group-hover:translate-x-1 transition-all" style={{ color: 'var(--accent)' }} />
                 </button>
-              </motion.div>
+              </div>
 
               {/* Features grid */}
               <motion.div
@@ -1213,7 +1211,7 @@ export default function HomePage() {
                 animate={{ y: 0 }}
                 transition={{ delay: 0.2 }}
               >
-                <h2 className="text-sm font-semibold mb-3" style={{ color: 'var(--text-2)' }}>What you get</h2>
+                <h3 className="text-xs font-semibold mb-3" style={{ color: 'var(--text-3)' }}>What you get</h3>
                 <div className="grid grid-cols-2 gap-2">
                   {FEATURES.map(({ icon: Icon, title, desc }, idx) => (
                     <motion.div
@@ -1234,10 +1232,37 @@ export default function HomePage() {
               {/* Recent Transfers */}
               <RecentTransfers />
 
+              {/* How it works */}
+              <motion.div
+                className="surface-card p-5"
+                initial={{ y: 10 }}
+                animate={{ y: 0 }}
+                transition={{ delay: 0.3 }}
+              >
+                <h3 className="text-xs font-semibold mb-4" style={{ color: 'var(--text-3)' }}>How it works</h3>
+                <div className="space-y-4">
+                  {[
+                    { step: '1', label: 'Drop a file or paste text', desc: 'Up to 10 files, 100 MB total, or 256 KB of text' },
+                    { step: '2', label: 'Share the 6-digit code', desc: 'Type the code, open the link, or scan the QR' },
+                    { step: '3', label: 'Download and auto-delete', desc: `Deletes after ${expiryList()}, or right after first download` },
+                  ].map(({ step, label, desc }) => (
+                    <div key={step} className="flex items-start gap-3">
+                      <div
+                        className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 font-display font-bold text-xs"
+                        style={{ background: 'var(--accent)', color: 'var(--accent-contrast)' }}
+                      >
+                        {step}
+                      </div>
+                      <div>
+                        <p className="text-sm font-semibold" style={{ color: 'var(--text)' }}>{label}</p>
+                        <p className="text-xs" style={{ color: 'var(--text-4)' }}>{desc}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </motion.div>
             </div>
           </div>
-
-          <HomeSections />
         </div>
       </main>
       <Footer />

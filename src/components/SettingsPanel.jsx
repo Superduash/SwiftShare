@@ -25,16 +25,17 @@ import { useTheme } from '../context/ThemeContext'
 import { getSettings, saveSettings, clearTransfers } from '../utils/storage'
 import toast from 'react-hot-toast'
 import { useFocusTrap } from '../hooks/useFocusTrap'
+import Toggle from './ui/Toggle'
+import SectionHeading from './ui/SectionHeading'
 
-const EXPIRY_OPTIONS = [
-  { value: 10, label: '10 min' },
-  { value: 60, label: '1 hour' },
-  { value: 300, label: '5 hours' },
-]
+import { EXPIRY_OPTIONS, PRIVACY_FACTS } from '../content/site'
 
 export default function SettingsPanel({ open, onClose }) {
   const { theme, mode, isDark, random, themes, setMode, pickTheme, setRandom, shuffle } = useTheme()
   const [settings, setSettings] = useState(getSettings)
+  const [noTrack, setNoTrack] = useState(() => {
+    try { return localStorage.getItem('swiftshare_no_track') === '1' } catch { return false }
+  })
   const [cameraStatus, setCameraStatus] = useState('checking') // 'granted' | 'denied' | 'prompt' | 'unsupported'
   const [showPermGuide, setShowPermGuide] = useState(false)
   const [showDownloadGuide, setShowDownloadGuide] = useState(false)
@@ -63,7 +64,7 @@ export default function SettingsPanel({ open, onClose }) {
         const stream = await navigator.mediaDevices.getUserMedia({ video: true })
         stream.getTracks().forEach((t) => t.stop())
         setCameraStatus('granted')
-        toast.success('Camera permission granted!')
+        toast.success('Camera access allowed')
       } else {
         toast.error('Camera not supported on this browser')
       }
@@ -95,6 +96,15 @@ export default function SettingsPanel({ open, onClose }) {
 
   const [confirmClear, setConfirmClear] = useState(false)
 
+  function toggleNoTrack() {
+    const next = !noTrack
+    setNoTrack(next)
+    try {
+      if (next) localStorage.setItem('swiftshare_no_track', '1')
+      else localStorage.removeItem('swiftshare_no_track')
+    } catch { /* ignore */ }
+  }
+
   function update(patch) {
     const next = { ...settings, ...patch }
     setSettings(next)
@@ -122,8 +132,6 @@ export default function SettingsPanel({ open, onClose }) {
     setConfirmClear(false)
     toast.success('Transfer history cleared', { id: 'clear-history' })
   }
-
-  const isRandomTheme = settings.randomTheme !== false
 
   return (
     <AnimatePresence>
@@ -180,9 +188,7 @@ export default function SettingsPanel({ open, onClose }) {
               {/* Appearance / Theme */}
               <div className="mb-8">
                 <div className="flex items-center justify-between mb-3">
-                  <label className="text-xs font-semibold uppercase tracking-wider block" style={{ color: 'var(--text-3)' }}>
-                    Appearance
-                  </label>
+                  <SectionHeading className="mb-0">Appearance</SectionHeading>
                 </div>
 
                 {/* Segmented control: Dark | Light */}
@@ -258,7 +264,7 @@ export default function SettingsPanel({ open, onClose }) {
                       />
                     </div>
                   </button>
-                  <p className="text-[11px] mb-2.5 leading-snug" style={{ color: 'var(--text-3)' }}>
+                  <p className="text-xs mb-2.5 leading-snug" style={{ color: 'var(--text-3)' }}>
                     Picks a new {mode} theme each time you open SwiftShare.
                   </p>
                   <button
@@ -278,7 +284,7 @@ export default function SettingsPanel({ open, onClose }) {
                 </div>
 
                 {/* 12-Theme Two-Column Paired Grid */}
-                <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider mb-2 px-1" style={{ color: 'var(--text-4)' }}>
+                <div className="flex items-center justify-between text-xs font-semibold mb-2 px-1" style={{ color: 'var(--text-4)' }}>
                   <span>Dark</span>
                   <span>Light</span>
                 </div>
@@ -335,7 +341,7 @@ export default function SettingsPanel({ open, onClose }) {
 
                           {isActive && random && (
                             <span
-                              className="text-[9px] font-bold px-1.5 py-0.5 rounded-full uppercase tracking-tighter"
+                              className="text-xs font-semibold px-1.5 py-0.5 rounded-full"
                               style={{ background: 'var(--accent)', color: 'var(--on-accent, #fff)' }}
                             >
                               Auto
@@ -350,10 +356,7 @@ export default function SettingsPanel({ open, onClose }) {
 
               {/* Default expiry */}
               <div className="mb-8">
-                <label className="text-xs font-semibold uppercase tracking-wider mb-3 flex items-center gap-1.5" style={{ color: 'var(--text-3)' }}>
-                  <Clock size={13} />
-                  Default Expiry
-                </label>
+                <SectionHeading icon={Clock}>Default expiry</SectionHeading>
                 <div className="flex gap-2">
                   {EXPIRY_OPTIONS.map(opt => (
                     <button
@@ -374,114 +377,46 @@ export default function SettingsPanel({ open, onClose }) {
 
               {/* Preferences */}
               <div className="mb-8">
-                <label className="text-xs font-semibold uppercase tracking-wider mb-3 block" style={{ color: 'var(--text-3)' }}>
-                  Preferences
-                </label>
+                <SectionHeading>Preferences</SectionHeading>
                 <div className="space-y-2">
-                  {/* Optimize Performance */}
-                  <button
-                    className="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all"
-                    style={{
-                      background: 'transparent',
-                      border: `1px solid var(--border)`,
-                    }}
-                    onClick={() => update({ reducedMotion: !settings.reducedMotion })}
-                  >
-                    <Activity size={16} style={{ color: 'var(--text-3)' }} />
-                    <div className="flex-1 text-left">
-                      <p className="text-sm font-medium" style={{ color: 'var(--text-2)' }}>
-                        Reduce Motion
-                      </p>
-                      <p className="text-xs" style={{ color: 'var(--text-4)' }}>
-                        Optimize in one-click!
-                      </p>
-                    </div>
-                    <div
-                      className="w-10 h-6 rounded-full relative transition-all shrink-0"
-                      style={{ background: settings.reducedMotion ? 'var(--accent)' : 'var(--border-strong)' }}
-                    >
-                      <div
-                        className="w-4 h-4 rounded-full absolute top-1 transition-all"
-                        style={{
-                          background: '#fff',
-                          left: settings.reducedMotion ? '20px' : '4px',
-                        }}
-                      />
-                    </div>
-                  </button>
-
-                  {/* Sound Effects */}
-                  <button
-                    className="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all"
-                    style={{
-                      background: 'transparent',
-                      border: `1px solid var(--border)`,
-                    }}
-                    onClick={() => update({ soundEnabled: !settings.soundEnabled })}
-                  >
-                    <Volume2 size={16} style={{ color: 'var(--text-3)' }} />
-                    <div className="flex-1 text-left">
-                      <p className="text-sm font-medium" style={{ color: 'var(--text-2)' }}>
-                        Sound Effects
-                      </p>
-                      <p className="text-xs" style={{ color: 'var(--text-4)' }}>
-                        Play subtle sounds on success
-                      </p>
-                    </div>
-                    <div
-                      className="w-10 h-6 rounded-full relative transition-all shrink-0"
-                      style={{ background: settings.soundEnabled ? 'var(--accent)' : 'var(--border-strong)' }}
-                    >
-                      <div
-                        className="w-4 h-4 rounded-full absolute top-1 transition-all"
-                        style={{
-                          background: '#fff',
-                          left: settings.soundEnabled ? '20px' : '4px',
-                        }}
-                      />
-                    </div>
-                  </button>
+                  <Toggle
+                    icon={Activity}
+                    label="Reduce motion"
+                    description="Disable background animations"
+                    checked={Boolean(settings.reducedMotion)}
+                    onChange={(val) => update({ reducedMotion: val })}
+                  />
+                  <Toggle
+                    icon={Volume2}
+                    label="Sound effects"
+                    description="Play subtle sounds on success"
+                    checked={Boolean(settings.soundEnabled)}
+                    onChange={(val) => update({ soundEnabled: val })}
+                  />
+                  <Toggle
+                    icon={ShieldCheck}
+                    label="Don't count my visits"
+                    description="Opt out of anonymous page-view counts"
+                    checked={noTrack}
+                    onChange={toggleNoTrack}
+                  />
                 </div>
               </div>
 
               {/* Burn toggle */}
               <div className="mb-8">
-                <label className="text-xs font-semibold uppercase tracking-wider mb-3 flex items-center gap-1.5" style={{ color: 'var(--text-3)' }}>
-                  <Flame size={13} />
-                  Burn After Download
-                </label>
-                <button
-                  className="w-full flex items-center justify-between px-4 py-3 rounded-xl transition-all"
-                  style={{
-                    background: settings.defaultBurn ? 'var(--accent-soft)' : 'transparent',
-                    border: `1px solid ${settings.defaultBurn ? 'var(--accent)' : 'var(--border)'}`,
-                  }}
-                  onClick={() => update({ defaultBurn: !settings.defaultBurn })}
-                >
-                  <span className="text-sm font-medium" style={{ color: 'var(--text-2)' }}>
-                    {settings.defaultBurn ? 'Enabled by default' : 'Disabled by default'}
-                  </span>
-                  <div
-                    className="w-10 h-6 rounded-full relative transition-all shrink-0"
-                    style={{ background: settings.defaultBurn ? 'var(--accent)' : 'var(--border-strong)' }}
-                  >
-                    <div
-                      className="w-4 h-4 rounded-full absolute top-1 transition-all"
-                      style={{
-                        background: '#fff',
-                        left: settings.defaultBurn ? '20px' : '4px',
-                      }}
-                    />
-                  </div>
-                </button>
+                <SectionHeading icon={Flame}>Burn after download</SectionHeading>
+                <Toggle
+                  label={settings.defaultBurn ? 'Enabled by default' : 'Disabled by default'}
+                  checked={Boolean(settings.defaultBurn)}
+                  onChange={(val) => update({ defaultBurn: val })}
+                  highlightWhenOn
+                />
               </div>
 
               {/* Permissions & Camera */}
               <div className="mb-8">
-                <label className="text-xs font-semibold uppercase tracking-wider mb-3 flex items-center gap-1.5" style={{ color: 'var(--text-3)' }}>
-                  <Camera size={13} />
-                  Camera & Permissions
-                </label>
+                <SectionHeading icon={Camera}>Camera and permissions</SectionHeading>
                 <div
                   className="p-3.5 rounded-xl transition-all"
                   style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}
@@ -551,10 +486,7 @@ export default function SettingsPanel({ open, onClose }) {
 
               {/* Multiple file downloads */}
               <div className="mb-8">
-                <label className="text-xs font-semibold uppercase tracking-wider mb-3 flex items-center gap-1.5" style={{ color: 'var(--text-3)' }}>
-                  <Files size={13} />
-                  Multiple File Downloads
-                </label>
+                <SectionHeading icon={Files}>Multiple file downloads</SectionHeading>
                 <div
                   className="p-3.5 rounded-xl"
                   style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}
@@ -626,7 +558,7 @@ export default function SettingsPanel({ open, onClose }) {
                   onClick={handleClearHistory}
                 >
                   <Trash2 size={15} />
-                  {confirmClear ? 'Confirm — Clear All?' : 'Clear Transfer History'}
+                  {confirmClear ? 'Confirm clear all' : 'Clear transfer history'}
                 </button>
               </div>
 
@@ -639,12 +571,8 @@ export default function SettingsPanel({ open, onClose }) {
                   <Info size={14} style={{ color: 'var(--accent)' }} />
                   <span className="text-sm font-semibold" style={{ color: 'var(--text)' }}>About SwiftShare</span>
                 </div>
-                <p className="text-xs italic font-semibold mb-2" style={{ color: 'var(--text-2)' }}>
-                  "Simple, yet too effective."
-                </p>
                 <p className="text-xs leading-relaxed" style={{ color: 'var(--text-3)' }}>
-                  Zero-login temporary file sharing. Files are stored securely and auto-delete after your chosen expiry.
-                  No accounts, no permanent storage, no tracking.
+                  Temporary file and text sharing without an account. Files delete themselves after your chosen timer. {PRIVACY_FACTS.short}
                 </p>
                 <p className="text-xs mt-2" style={{ color: 'var(--text-4)' }}>
                   Built with React, Node.js, Cloudflare R2, and MongoDB.

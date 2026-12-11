@@ -97,13 +97,8 @@ function Navbar() {
                 <Zap size={16} color="var(--logo-icon, var(--accent-contrast, #fff))" strokeWidth={2.5} />
               </div>
               <span
-                className="font-display font-bold text-lg transition-all duration-300 group-hover:tracking-wide"
-                style={{
-                  background: 'var(--logo-gradient, linear-gradient(135deg, var(--text) 0%, var(--accent) 100%))',
-                  WebkitBackgroundClip: 'text',
-                  WebkitTextFillColor: 'transparent',
-                  backgroundClip: 'text',
-                }}
+                className="font-display font-bold text-lg"
+                style={{ color: 'var(--text)' }}
               >
                 SwiftShare
               </span>
@@ -145,7 +140,7 @@ function Navbar() {
               aria-label="View shortcuts"
             >
               <Keyboard size={14} />
-              <span className="text-[10px] font-semibold tracking-wide uppercase">Shortcuts</span>
+              <span className="text-xs font-medium">Shortcuts</span>
             </button>
 
             {/* Install App button (PWA) */}
@@ -158,7 +153,7 @@ function Navbar() {
                 title="Install App"
               >
                 <Download size={14} />
-                <span className="hidden md:inline text-[10px] font-semibold tracking-wide uppercase ml-1.5">Install App</span>
+                <span className="hidden md:inline text-xs font-medium ml-1.5">Install app</span>
               </button>
             )}
 

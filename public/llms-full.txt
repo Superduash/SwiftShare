@@ -1,0 +1,57 @@
+# SwiftShare
+
+> Send files and text to any device with a 6-digit code. No account, no app.
+
+- URL: https://swiftsharegg.vercel.app
+- Limits: Up to 10 files, 100 MB total per transfer; 256 KB for text snippets
+- Expiry options: 10 minutes, 1 hour, 5 hours
+- Privacy: No ads. No third-party trackers. Anonymous visit counts only.
+- Security: Encrypted in transit with TLS. Stored files are not end-to-end encrypted: our servers can technically read them.
+
+## Pages
+- [Send files and text to any device with a 6-digit code](https://swiftsharegg.vercel.app/): Send files and text to any device with a 6-digit code or QR. No account, no app. Up to 10 files, 100 MB, deleted after 10 minutes, 1 hour or 5 hours.
+- [Receive files](https://swiftsharegg.vercel.app/join): Type the 6-digit code or scan the QR code you were given to open shared files or text. Nothing to install.
+- [Security at SwiftShare](https://swiftsharegg.vercel.app/security): Encryption in transit, password hashing and lockouts, one-time access, automatic deletion, and the limits: files are not end-to-end encrypted.
+- [Frequently asked questions](https://swiftsharegg.vercel.app/faq): Answers on size limits (100 MB), timers, passwords, burn after download, privacy and supported devices.
+- [Privacy policy](https://swiftsharegg.vercel.app/privacy): Exactly what SwiftShare stores about transfers and visits, how long, and how to turn visit counting off.
+- [Terms of service](https://swiftsharegg.vercel.app/terms): Rules for using SwiftShare: what you may share, what is not allowed, and what we can and cannot promise.
+- [Report abuse](https://swiftsharegg.vercel.app/report-abuse): Report malware, phishing, illegal or copyrighted content shared on SwiftShare. Reports go straight to the admin.
+- [Changelog](https://swiftsharegg.vercel.app/changelog): Release notes for every SwiftShare version, newest first.
+
+## Frequently Asked Questions
+
+### How much can I send?
+Up to 10 files and 100 MB in total per transfer, or up to 256 KB of text.
+
+### How long do transfers stay available?
+You choose 10 minutes, 1 hour or 5 hours. When the timer ends, the files are deleted from storage. With burn after download, they are deleted after the first download.
+
+### Do I or the receiver need an account?
+No. Neither side signs up, installs an app or gives an email address. You share a 6-digit code, a QR code or a link.
+
+### How do I copy text from my computer to my phone?
+Choose Share text, paste the text and send it. On the phone, scan the QR code or type the code: the text opens with a copy button.
+
+### What does burn after download do?
+The first person to open the transfer claims it. Nobody else can open it after that, and it is deleted once that person has downloaded it.
+
+### What happens if someone guesses the password wrong?
+File names stay hidden until the right password is entered. After 5 wrong guesses the transfer locks for 15 minutes.
+
+### What is the Nearby list?
+Transfers sent from the same network as you (the same Wi-Fi or office connection) appear in Nearby, so you can open them without typing a code. Password-protected transfers never appear there, and you can hide any transfer from it.
+
+### Are any file types blocked?
+Yes. Programs and scripts such as .exe, .msi, .bat, .cmd, .ps1, .sh, .apk, .dmg and .jar are blocked so SwiftShare cannot be used to spread malware.
+
+### Are files end-to-end encrypted?
+No. Files are encrypted in transit (TLS) and stored in Cloudflare R2 until they are deleted. Our servers could technically read them in that time. For sensitive files, use a password and burn after download, or encrypt the file before uploading.
+
+### Do you track me?
+There are no ads and no third-party trackers. We count page visits anonymously (page, referrer domain, country, device type), and you can turn that off in Settings. The privacy policy lists everything.
+
+### Is SwiftShare free?
+Yes. There is no paid plan, no ads and no account. The limits above apply to everyone.
+
+### Which devices and browsers work?
+Any phone, tablet or computer with a current browser: Chrome, Safari, Edge, Firefox or Samsung Internet on iPhone, Android, Windows, Mac, Linux or ChromeOS.

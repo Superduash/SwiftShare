@@ -70,7 +70,7 @@ function SharedTextDisplay({
       try {
         await onSave(editedContent)
         setIsEditing(false)
-        toast.success('Text updated!')
+        toast.success('Text updated')
       } catch {
         toast.error('Failed to save changes')
       }
