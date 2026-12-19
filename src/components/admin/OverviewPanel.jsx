@@ -202,10 +202,10 @@ export default function OverviewPanel({ range = '7d' }) {
       {/* Tracking Since Banner */}
       <div className="p-3.5 rounded-2xl bg-[var(--surface-card)] border border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[var(--text-3)]">
         <div>
-          <span className="font-semibold text-[var(--text-2)]">Tracking Status: </span>
+          <span className="font-semibold text-[var(--text-2)]">Visit tracking: </span>
           {data?.trackingSince ? (
             <span>
-              PageView analytics recording since{' '}
+              recording since{' '}
               <strong className="text-[var(--text)]">
                 {new Date(data.trackingSince).toLocaleDateString(undefined, {
                   month: 'short',
@@ -213,7 +213,8 @@ export default function OverviewPanel({ range = '7d' }) {
                   year: 'numeric',
                 })}
               </strong>
-              . Transfer metrics reflect all-time historical data.
+              . Browsers signed in to this admin panel are never counted, so open the
+              site in a private window to see your own visit appear.
             </span>
           ) : (
             <span>No pageviews recorded yet. Transfer database is online.</span>
@@ -347,7 +348,7 @@ export default function OverviewPanel({ range = '7d' }) {
               <span className="text-xl font-bold font-mono text-[var(--text)]">
                 {funnel.visitors?.toLocaleString()}
               </span>
-              <span className="text-[11px] text-[var(--text-3)]">100% Top of Funnel</span>
+              <span className="text-[11px] text-[var(--text-3)]">Unique browsers</span>
             </div>
 
             <div className="p-4 rounded-xl bg-[var(--surface)] border border-[var(--border)] flex flex-col gap-1">
@@ -356,7 +357,9 @@ export default function OverviewPanel({ range = '7d' }) {
                 {funnel.created?.toLocaleString()}
               </span>
               <span className="text-[11px] text-[var(--accent)] font-semibold">
-                {funnel.createRate}% Creation Rate
+                {funnel.visitors > 0
+                  ? `${(funnel.created / funnel.visitors).toFixed(1)} per visitor`
+                  : 'No counted visitors yet'}
               </span>
             </div>
 
@@ -366,7 +369,7 @@ export default function OverviewPanel({ range = '7d' }) {
                 {funnel.downloaded?.toLocaleString()}
               </span>
               <span className="text-[11px] text-[var(--success)] font-semibold">
-                {funnel.downloadRate}% Fulfillment Rate
+                {funnel.downloadRate}% of transfers downloaded
               </span>
             </div>
           </div>
