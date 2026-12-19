@@ -122,6 +122,9 @@ export default defineConfig(({ mode, isSsrBuild }) => {
           // App shell (no prerendered page content). Admin is excluded so it
           // always loads fresh from the network.
           navigateFallback: '/app',
+          // Only app routes fall back to the shell. Home, FAQ and other content
+          // pages go to the network and get their prerendered HTML.
+          navigateFallbackAllowlist: [/^\/(sender|g|s)\//, /^\/expired/],
           // /app (dist/app.html) is written by scripts/generate-seo.mjs after this
           // manifest is built, so list it here or the fallback isn't precached.
           additionalManifestEntries: [{ url: '/app', revision: String(Date.now()) }],

@@ -31,9 +31,14 @@ export default function AdminLogin() {
     let cancelled = false
     checkAdminSession()
       .then(() => { if (!cancelled) navigate('/admin/dashboard', { replace: true }) })
-      .catch(() => {
+      .catch((err) => {
         if (cancelled) return
-        clearAdminToken()
+        if (err?.response?.status === 401) {
+          clearAdminToken()
+        } else {
+          // Server asleep or offline: keep the saved session and let them retry.
+          setError('Could not reach the server. Your session is saved, press Sign In or reload to try again.')
+        }
         setCheckingSession(false)
       })
     return () => { cancelled = true }
