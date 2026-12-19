@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { Shield, ShieldCheck, ShieldAlert, X, Copy, Check, QrCode, Key, Download, RefreshCw, AlertTriangle } from 'lucide-react'
 import toast from 'react-hot-toast'
+import { copyToClipboard } from '../../utils/clipboard'
 import { fetch2FAStatus, setup2FA, verify2FA, disable2FA, regenerateBackupCodes } from '../../services/adminApi'
 
 export default function TwoFactorModal({ isOpen, onClose, onStatusChange }) {
@@ -90,18 +91,23 @@ export default function TwoFactorModal({ isOpen, onClose, onStatusChange }) {
     }
   }
 
-  const handleCopyKey = () => {
+  const handleCopyKey = async () => {
     if (!setupData?.secret) return
-    navigator.clipboard.writeText(setupData.secret)
+    if (!(await copyToClipboard(setupData.secret))) {
+      toast.error('Could not copy')
+      return
+    }
     setCopiedKey(true)
     toast.success('Secret key copied')
     setTimeout(() => setCopiedKey(false), 2000)
   }
 
-  const handleCopyCodes = (codes = setupData?.backupCodes) => {
+  const handleCopyCodes = async (codes = setupData?.backupCodes) => {
     if (!codes?.length) return
-    const text = codes.join('\n')
-    navigator.clipboard.writeText(text)
+    if (!(await copyToClipboard(codes.join('\n')))) {
+      toast.error('Could not copy')
+      return
+    }
     setCopiedCodes(true)
     toast.success('Backup codes copied')
     setTimeout(() => setCopiedCodes(false), 2000)
@@ -531,7 +537,7 @@ export default function TwoFactorModal({ isOpen, onClose, onStatusChange }) {
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
-                    onClick={handleCopyCodes}
+                    onClick={() => handleCopyCodes()}
                     className="px-2 py-1 rounded-lg bg-[var(--surface-card)] border border-[var(--border)] text-[11px] font-medium text-[var(--text-2)] hover:text-[var(--text)] inline-flex items-center gap-1 transition-colors cursor-pointer"
                   >
                     {copiedCodes ? <Check className="w-3 h-3 text-[var(--success)]" /> : <Copy className="w-3 h-3" />}

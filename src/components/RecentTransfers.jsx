@@ -153,15 +153,18 @@ function RecentTransfers() {
     const timer = setInterval(() => {
       if (!mountedRef.current) return
       setTransfers(prev => {
+        let changed = false
         const mapped = prev.map(t => {
           const status = normalizeStatus(t?.status)
           if (status === 'CANCELLED' || status === 'DELETED' || status === 'EXPIRED') return t
           if (t.expiresAt && new Date(t.expiresAt).getTime() < Date.now()) {
+            changed = true
             return { ...t, status: 'EXPIRED' }
           }
           return t
         })
-        return sortRecentTransfers(mapped)
+        // Nothing expired: keep the same array so the list doesn't re-render.
+        return changed ? sortRecentTransfers(mapped) : prev
       })
     }, 10000)
     return () => clearInterval(timer)

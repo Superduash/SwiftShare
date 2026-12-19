@@ -35,8 +35,6 @@ export function expiryList(conjunction = 'or') {
   return `${items.slice(0, -1).join(', ')} ${conjunction} ${items[items.length - 1]}`
 }
 
-export const LONGEST_EXPIRY = EXPIRY_OPTIONS[EXPIRY_OPTIONS.length - 1].long
-
 // What the app stores and sends, in plain words. Used by the privacy page,
 // the settings panel and the footer so the claims stay identical.
 export const PRIVACY_FACTS = {
@@ -56,6 +54,3 @@ export const PRIVACY_FACTS = {
   encryption: 'Encrypted in transit with TLS. Stored files are not end-to-end encrypted: our servers can technically read them.',
 }
 
-export function formatLimit() {
-  return `${LIMITS.maxFiles} files, ${LIMITS.maxTotalMB} MB in total`
-}

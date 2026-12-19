@@ -14,6 +14,7 @@ import { uploadFiles, shareText } from '../services/api'
 import { getSettings, saveTransfer } from '../utils/storage'
 import { saveSenderPassword } from '../utils/passwordSession'
 import { formatBytes } from '../utils/format'
+import { LIMITS } from '../content/site'
 import { playUploadSuccess } from '../utils/sound'
 import { useSpeedCalculator } from '../hooks/useSpeedCalculator'
 import FileCard from '../components/FileCard'
@@ -30,8 +31,8 @@ import HomeAbout from '../components/home/HomeAbout'
 
 const ShareTextModal = lazy(() => import('../components/ShareTextModal').catch(() => ({ default: () => null })))
 const BLOCKED_EXTS = new Set(['.exe', '.bat', '.sh', '.cmd', '.msi', '.scr', '.com', '.vbs', '.ps1', '.jar'])
-const MAX_SIZE = 100 * 1024 * 1024 // 100MB total across all files
-const MAX_FILES = 10
+const MAX_SIZE = LIMITS.maxTotalMB * 1024 * 1024 // across all files
+const MAX_FILES = LIMITS.maxFiles
 
 const FEATURES = [
   { icon: Shield, title: 'No sign-up', desc: 'Share without accounts' },
@@ -254,7 +255,7 @@ export default function HomePage() {
   function validateFile(file) {
     const ext = '.' + (file.name || '').split('.').pop().toLowerCase()
     if (BLOCKED_EXTS.has(ext)) return `${file.name}: blocked file type`
-    if (file.size > MAX_SIZE) return `${file.name}: exceeds 100 MB limit`
+    if (file.size > MAX_SIZE) return `${file.name}: exceeds ${LIMITS.maxTotalMB} MB limit`
     return null
   }
 
@@ -272,7 +273,7 @@ export default function HomePage() {
     // Check total size across all files
     const total = combined.reduce((s, f) => s + (f.size || 0), 0)
     if (total > MAX_SIZE) {
-      toast.error(`Total size exceeds 100 MB limit (${formatBytes(total)})`)
+      toast.error(`Total size exceeds ${LIMITS.maxTotalMB} MB limit (${formatBytes(total)})`)
       return
     }
     setFiles(combined)
@@ -445,10 +446,10 @@ export default function HomePage() {
       return 'This file type cannot be shared. Try converting it to JPG, PNG, or PDF first.'
     }
     if (errorCode === 'FILE_TOO_LARGE') {
-      return 'File exceeds the 100 MB limit. Please compress or split the file.'
+      return `File exceeds the ${LIMITS.maxTotalMB} MB limit. Please compress or split the file.`
     }
     if (errorCode === 'TOO_MANY_FILES') {
-      return 'Too many files. Maximum 10 files per transfer.'
+      return `Too many files. Maximum ${LIMITS.maxFiles} files per transfer.`
     }
     if (status === 429) {
       return backendMessage || 'Rate limit active: Please wait a moment before sending more files.'
@@ -777,7 +778,7 @@ export default function HomePage() {
                         Select Files
                       </button>
                       <p className="text-xs mb-3" style={{ color: 'var(--text-4)' }}>
-                        Max 100 MB total · Up to 10 files
+                        Max {LIMITS.maxTotalMB} MB total · Up to {LIMITS.maxFiles} files
                       </p>
 
                       {/* Share Text button */}

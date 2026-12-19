@@ -73,15 +73,10 @@ function ConnectionBanner() {
   // after a real outage clears.
   const [displayStatus, setDisplayStatus] = useState('connected')
 
-  const prevStatusRef = useRef(status)
   const syncingTimerRef = useRef(null)
   const restoredTimerRef = useRef(null)
-  const everShownOutageRef = useRef(false)
 
   useEffect(() => {
-    const prev = prevStatusRef.current
-    prevStatusRef.current = status
-
     // Always clear any pending timers on transition.
     if (syncingTimerRef.current) { clearTimeout(syncingTimerRef.current); syncingTimerRef.current = null }
     if (restoredTimerRef.current) { clearTimeout(restoredTimerRef.current); restoredTimerRef.current = null }

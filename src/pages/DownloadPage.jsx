@@ -32,6 +32,7 @@ import SharedTextDisplay from '../components/SharedTextDisplay'
 import ContextMenu from '../components/ContextMenu'
 import SecurityInfoCard from '../components/SecurityInfoCard'
 import { useSeo } from '../hooks/useSeo'
+import { resolveBackendUrl } from '../config/env'
 import { hashClaimantToken, announceLocalBurnClaim } from '../utils/burnClaim'
 
 const FilePreviewModal = lazy(() =>
@@ -180,7 +181,7 @@ export default function DownloadPage() {
     burnFinalizeRequestedRef.current = true
     try {
       // Use navigator.sendBeacon for more reliable delivery during unmount
-      const url = `${import.meta.env.VITE_API_URL || window.location.origin}/api/transfer/${normalizedCode}/burn-finalize`
+      const url = `${resolveBackendUrl()}/api/transfer/${normalizedCode}/burn-finalize`
       navigator.sendBeacon(url, new Blob([JSON.stringify({})], { type: 'application/json' }))
 
       // Fallback/parallel fetch with keepalive for environments where beacon fails or headers are needed
@@ -867,7 +868,7 @@ export default function DownloadPage() {
   }, [canDownload, downloading, downloaded, handleDownloadClick])
 
   // Per-file operations
-  function handlePreview(index) {
+  const handlePreview = useCallback((index) => {
     const file = meta?.files?.[index]
     if (file && meta?.burnAfterDownload && !isBurnClaimedRef.current) {
       // Opening a burn transfer's preview uses its one-time access.
@@ -880,7 +881,7 @@ export default function DownloadPage() {
       setPreviewFile(file)
       setPreviewIndex(index)
     }
-  }
+  }, [meta?.files, meta?.burnAfterDownload, normalizedCode])
 
   const handleDownloadSingle = useCallback((index) => {
     const pw = verifiedPasswordRef.current || undefined
@@ -992,7 +993,7 @@ export default function DownloadPage() {
         }}
       />
     ))
-  }, [meta?.files, canDownload, needsPassword, passwordVerified, setContextMenu, normalizedCode, claimantToken])
+  }, [meta?.files, canDownload, needsPassword, passwordVerified, setContextMenu, normalizedCode, claimantToken, handlePreview, handleDownloadSingle])
 
   const isInitialLoading = requestState === REQUEST_STATE.LOADING && (!meta || meta.burnAfterDownload)
   const isRetrying = requestState === REQUEST_STATE.RETRYING

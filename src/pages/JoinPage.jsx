@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react'
+import React, { useState, useRef, useEffect, useCallback, lazy, Suspense } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { motion, useAnimate } from 'framer-motion'
 import { ArrowRight, QrCode } from 'lucide-react'
@@ -7,12 +7,16 @@ import Spinner from '../components/Spinner'
 import { getFileMetadataOutcome } from '../services/api'
 import NearbyDevices from '../components/NearbyDevices'
 import ErrorState from '../components/ErrorState'
-import QRScannerModal from '../components/QRScannerModal'
 import { saveTransfer } from '../utils/storage'
 import { useSeo } from '../hooks/useSeo'
+import { LIMITS } from '../content/site'
 import Footer from '../components/Footer'
 
-const CODE_LENGTH = 6
+const CODE_LENGTH = LIMITS.codeLength
+
+// The scanner only opens on tap, so it loads separately from the page.
+const loadQrScanner = () => import('../components/QRScannerModal')
+const QRScannerModal = lazy(loadQrScanner)
 const JOIN_REQUEST_HARD_TIMEOUT_MS = 60000 // 60s for Render cold starts
 const MAX_JOIN_RETRIES = 3
 const JOIN_RETRY_DELAY_MS = 2000
@@ -42,6 +46,14 @@ export default function JoinPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
   const [qrModalOpen, setQrModalOpen] = useState(false)
+  const qrModalUsed = useRef(false)
+  if (qrModalOpen) qrModalUsed.current = true
+
+  // Fetch the scanner while the page is idle so the first tap opens it at once.
+  useEffect(() => {
+    const idle = window.requestIdleCallback || ((cb) => setTimeout(cb, 1500))
+    idle(() => { loadQrScanner().catch(() => {}) })
+  }, [])
   const inputRefs = useRef([])
   const submitInFlightRef = useRef(false)
   const mountedRef = useRef(true)
@@ -310,7 +322,7 @@ export default function JoinPage() {
                   inputMode="numeric"
                   pattern="[0-9]*"
                   autoComplete="one-time-code"
-                  maxLength={6}
+                  maxLength={CODE_LENGTH}
                   value={ch}
                   onChange={(e) => handleChange(i, e.target.value)}
                   onKeyDown={(e) => handleKeyDown(i, e)}
@@ -398,11 +410,15 @@ export default function JoinPage() {
           <NearbyDevices />
         </div>
       </main>
-      <QRScannerModal
-        open={qrModalOpen}
-        onClose={() => setQrModalOpen(false)}
-        onScan={handleScanQr}
-      />
+      {qrModalUsed.current && (
+        <Suspense fallback={null}>
+          <QRScannerModal
+            open={qrModalOpen}
+            onClose={() => setQrModalOpen(false)}
+            onScan={handleScanQr}
+          />
+        </Suspense>
+      )}
       <Footer />
     </div>
   )

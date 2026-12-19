@@ -101,7 +101,6 @@ export default function SenderPage() {
   const [extended, setExtended] = useState(false)
   const [copiedCode, setCopiedCode] = useState(false)
   const [qrModal, setQrModal] = useState(false)
-  const [downloadProgress, setDownloadProgress] = useState(null)
   const [loading, setLoading] = useState(!initialCachedTransfer)
   const [error, setError] = useState(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
@@ -516,22 +515,7 @@ export default function SenderPage() {
         return updated
       })
     }
-    // Coalesce percent updates.
-    let downProgRaf = 0
-    let pendingDownPct = -1
-    const onDownProg = ({ percent }) => {
-      pendingDownPct = Number(percent) || 0
-      if (downProgRaf) return
-      downProgRaf = requestAnimationFrame(() => {
-        downProgRaf = 0
-        if (pendingDownPct >= 0) {
-          setDownloadProgress(pendingDownPct)
-          pendingDownPct = -1
-        }
-      })
-    }
     const onDownComplete = () => {
-      setDownloadProgress(100)
       // Don't increment locally - backend sends correct count via stats-updated socket event
       // This prevents showing downloadCount + 1 temporarily due to race condition
 
@@ -540,7 +524,6 @@ export default function SenderPage() {
         updateTransferStatus(normalizedCode, 'CLAIMED')
       }
       requestActivityRefresh()
-      window.setTimeout(() => setDownloadProgress(null), 1500)
     }
     const onReceipt = (receipt) => {
       const currentCode = normalizedCode
@@ -652,7 +635,6 @@ export default function SenderPage() {
     socket.on('connect', connectRoom)
     socket.on('countdown-tick', onCountdownTick)
     socket.on('transfer-expired', onExpired)
-    socket.on('download-progress', onDownProg)
     socket.on('download-complete', onDownComplete)
     socket.on('transfer-receipt', onReceipt)
     socket.on('transfer-cancelled', onCancelled)
@@ -692,7 +674,6 @@ export default function SenderPage() {
       socket.off('connect', connectRoom)
       socket.off('countdown-tick', onCountdownTick)
       socket.off('transfer-expired', onExpired)
-      socket.off('download-progress', onDownProg)
       socket.off('download-complete', onDownComplete)
       socket.off('transfer-receipt', onReceipt)
       socket.off('transfer-cancelled', onCancelled)
@@ -702,10 +683,6 @@ export default function SenderPage() {
       socket.off('stats-updated', onStatsUpdated)
       socket.off('transfer-claimed', onClaimed)
       window.removeEventListener('swiftshare:socket-reconnected', onSocketReconnected)
-      if (downProgRaf) {
-        cancelAnimationFrame(downProgRaf)
-        downProgRaf = 0
-      }
       leaveRoom(normalizedCode)
     }
   }, [socket, normalizedCode, registerSender, rejoinRoom, leaveRoom, navigate, patchCachedTransfer, requestActivityRefresh])

@@ -16,16 +16,6 @@ export function formatTime(totalSeconds) {
   return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`
 }
 
-export function formatTimeWords(totalSeconds) {
-  const s = Math.max(0, Math.round(totalSeconds))
-  if (s < 60) return `${s}s`
-  const m = Math.floor(s / 60)
-  if (m < 60) return `${m}m`
-  const h = Math.floor(m / 60)
-  const rm = m % 60
-  return rm > 0 ? `${h}h ${rm}m` : `${h}h`
-}
-
 export function timeAgo(dateString) {
   if (!dateString) return 'just now'
   const diff = (Date.now() - new Date(dateString).getTime()) / 1000
@@ -48,11 +38,5 @@ export function formatRelativeAdded(createdAt) {
   if (hours < 24) return `added ${hours}h ago`
   const days = Math.floor(hours / 24)
   return `added ${days}d ago`
-}
-
-export function formatSpeed(bytesPerSecond) {
-  const bps = Number(bytesPerSecond)
-  if (!bps || !Number.isFinite(bps) || bps <= 0) return ''
-  return `${formatBytes(bps)}/s`
 }
 

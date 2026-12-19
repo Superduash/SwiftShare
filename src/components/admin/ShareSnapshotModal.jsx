@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react'
 import { X, Copy, Download, Check, Sparkles } from 'lucide-react'
 import toast from 'react-hot-toast'
+import { copyToClipboard } from '../../utils/clipboard'
 
 function formatBytes(bytes = 0) {
   if (!bytes || bytes === 0) return '0 B'
@@ -30,14 +31,13 @@ export default function ShareSnapshotModal({ overviewData, range = '7d', onClose
 🔒 Real verified telemetry from SwiftShare.`
 
   const handleCopyText = async () => {
-    try {
-      await navigator.clipboard.writeText(summaryText)
-      setCopied(true)
-      toast.success('Summary copied to clipboard')
-      setTimeout(() => setCopied(false), 2000)
-    } catch {
+    if (!(await copyToClipboard(summaryText))) {
       toast.error('Failed to copy summary')
+      return
     }
+    setCopied(true)
+    toast.success('Summary copied to clipboard')
+    setTimeout(() => setCopied(false), 2000)
   }
 
   const handleDownloadPng = async () => {

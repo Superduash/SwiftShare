@@ -163,7 +163,6 @@ function NearbyDevices({ currentTransferCode = '', currentFilename = '' }) {
   })
   const [refreshing, setRefreshing] = useState(false)
   const [error, setError] = useState(null)
-  const [lastUpdated, setLastUpdated] = useState(() => globalNearbyCache.timestamp || null)
   const [, setTick] = useState(0)
 
   useEffect(() => {
@@ -219,7 +218,6 @@ function NearbyDevices({ currentTransferCode = '', currentFilename = '' }) {
     setLoading(false)
     setRefreshing(false)
     setError(null)
-    setLastUpdated(Date.now())
   }, [normalizedTransferCode])
 
   // Dual fetch: Request via Socket AND fallback REST API
@@ -291,7 +289,6 @@ function NearbyDevices({ currentTransferCode = '', currentFilename = '' }) {
         saveCache(next)
         return next
       })
-      setLastUpdated(Date.now())
     }
 
     const onNearbyRefreshNeeded = () => {
@@ -303,12 +300,14 @@ function NearbyDevices({ currentTransferCode = '', currentFilename = '' }) {
       setError(null)
     }
 
+    const onConnect = () => fetchNearby(false)
+
     if (socket) {
       socket.on('nearby-devices', onNearbyDevices)
       socket.on('nearby-device-added', onNearbyDeviceAdded)
       socket.on('nearby-refresh-needed', onNearbyRefreshNeeded)
       socket.on('nearby-pong', onNearbyPong)
-      socket.on('connect', () => fetchNearby(false))
+      socket.on('connect', onConnect)
     }
 
     // Initial fetch
@@ -342,6 +341,7 @@ function NearbyDevices({ currentTransferCode = '', currentFilename = '' }) {
         socket.off('nearby-device-added', onNearbyDeviceAdded)
         socket.off('nearby-refresh-needed', onNearbyRefreshNeeded)
         socket.off('nearby-pong', onNearbyPong)
+        socket.off('connect', onConnect)
       }
     }
   }, [socket, applyDevices, fetchNearby, normalizedTransferCode])

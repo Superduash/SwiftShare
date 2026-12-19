@@ -49,7 +49,6 @@ export default function QRScannerModal({ open, onClose, onScan }) {
 
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
-  const [errorType, setErrorType] = useState(null) // 'denied' | 'notfound' | 'unsupported' | 'generic'
   const [hasMultipleCameras, setHasMultipleCameras] = useState(false)
   const [facingMode, setFacingMode] = useState('environment') // back camera by default
   const [torchOn, setTorchOn] = useState(false)
@@ -117,7 +116,6 @@ export default function QRScannerModal({ open, onClose, onScan }) {
     stopCamera()
     setLoading(true)
     setError(null)
-    setErrorType(null)
 
     const hasMediaSupport = Boolean(
       typeof navigator !== 'undefined' &&
@@ -126,7 +124,6 @@ export default function QRScannerModal({ open, onClose, onScan }) {
 
     if (!hasMediaSupport) {
       setError('Camera access is not supported on this browser. You can upload a QR image or enter your code.')
-      setErrorType('unsupported')
       setLoading(false)
       return
     }
@@ -164,13 +161,10 @@ export default function QRScannerModal({ open, onClose, onScan }) {
       console.warn('[QRScanner] Camera access error:', err)
       if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError' || err.name === 'SecurityError') {
         setError('Camera permission was blocked. Please allow camera access in your browser or phone settings.')
-        setErrorType('denied')
       } else if (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError') {
         setError('No camera was found on this device. You can upload a QR image instead.')
-        setErrorType('notfound')
       } else {
         setError('Could not access the camera. Tap below to retry or upload a QR image.')
-        setErrorType('generic')
       }
       setLoading(false)
     }
@@ -286,11 +280,9 @@ export default function QRScannerModal({ open, onClose, onScan }) {
       }
 
       setError('No valid SwiftShare QR code was found in this image. Try another photo or enter code manually.')
-      setErrorType('generic')
     } catch (err) {
       console.warn('[QRScanner] Failed to decode image file:', err)
       setError('Could not read image file. Please try another photo.')
-      setErrorType('generic')
     } finally {
       setImageScanning(false)
       if (fileInputRef.current) fileInputRef.current.value = ''

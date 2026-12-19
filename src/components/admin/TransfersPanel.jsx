@@ -21,14 +21,11 @@ export default function TransfersPanel({ range = '7d' }) {
 
   // Filters
   const [statusFilter, setStatusFilter] = useState('')
-  const [burnFilter, setBurnFilter] = useState('')
-  const [passwordFilter, setPasswordFilter] = useState('')
   const [searchQuery, setSearchQuery] = useState('')
   const [sortOrder, setSortOrder] = useState('createdAt_desc')
 
   // Drawer / Modals
   const [selectedTransfer, setSelectedTransfer] = useState(null)
-  const [detailsLoading, setDetailsLoading] = useState(false)
   const [expireModalCode, setExpireModalCode] = useState(null)
   const [expireConfirmText, setExpireConfirmText] = useState('')
   const [expiring, setExpiring] = useState(false)
@@ -44,8 +41,6 @@ export default function TransfersPanel({ range = '7d' }) {
         page,
         limit: 20,
         status: statusFilter,
-        burn: burnFilter,
-        password: passwordFilter,
         search: searchQuery,
         sort: sortOrder,
       })
@@ -70,7 +65,7 @@ export default function TransfersPanel({ range = '7d' }) {
 
   useEffect(() => {
     loadTransfers()
-  }, [page, statusFilter, burnFilter, passwordFilter, sortOrder])
+  }, [page, statusFilter, sortOrder])
 
   useEffect(() => {
     loadBreakdowns()
@@ -83,15 +78,12 @@ export default function TransfersPanel({ range = '7d' }) {
   }
 
   const handleRowClick = async (code) => {
-    setDetailsLoading(true)
     setSelectedTransfer(null)
     try {
       const details = await fetchTransferDetails(code)
       setSelectedTransfer(details)
     } catch (err) {
       toast.error('Failed to load transfer details')
-    } finally {
-      setDetailsLoading(false)
     }
   }
 

@@ -3,8 +3,8 @@ import ContentPageLayout from '../../components/ContentPageLayout'
 import { Send, CheckCircle2 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import axios from 'axios'
+import { resolveBackendUrl } from '../../config/env'
 
-const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '')
 
 export default function ReportAbusePage() {
   const [code, setCode] = useState('')
@@ -21,7 +21,7 @@ export default function ReportAbusePage() {
 
     setSubmitting(true)
     try {
-      await axios.post(`${API_BASE}/api/admin/report-abuse`, {
+      await axios.post(`${resolveBackendUrl()}/api/admin/report-abuse`, {
         code: code.trim() || undefined,
         reason: reason.trim(),
       })

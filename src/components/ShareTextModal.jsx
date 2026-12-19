@@ -4,7 +4,8 @@ import { X, FileText, Lock, Eye, EyeOff, Flame } from 'lucide-react'
 import toast from 'react-hot-toast'
 import Spinner from './Spinner'
 import { getSettings } from '../utils/storage'
-import { EXPIRY_OPTIONS } from '../content/site'
+import { EXPIRY_OPTIONS, LIMITS } from '../content/site'
+import { formatBytes } from '../utils/format'
 import { MESSAGES } from '../content/messages'
 
 function ShareTextModal({ open, onClose, onShare }) {
@@ -18,7 +19,7 @@ function ShareTextModal({ open, onClose, onShare }) {
   const [sharing, setSharing] = useState(false)
   const textareaRef = useRef(null)
 
-  const MAX_LENGTH = 256 * 1024 // 256 KB
+  const MAX_LENGTH = LIMITS.maxTextKB * 1024
   const byteCount = new Blob([content]).size
   const isOverLimit = byteCount > MAX_LENGTH
 
@@ -97,12 +98,6 @@ function ShareTextModal({ open, onClose, onShare }) {
     }
   }, [content, title, expiry, burn, passwordProtected, password, isOverLimit, onShare, onClose])
 
-  function formatBytes(bytes) {
-    if (bytes < 1024) return `${bytes} B`
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
-  }
-
   if (!open) return null
 
   return (
@@ -177,7 +172,7 @@ function ShareTextModal({ open, onClose, onShare }) {
                     className="text-xs font-mono tabular-nums"
                     style={{ color: isOverLimit ? 'var(--danger)' : 'var(--text-4)' }}
                   >
-                    {formatBytes(byteCount)} / 256 KB
+                    {formatBytes(byteCount)} / {LIMITS.maxTextKB} KB
                   </span>
                 </div>
                 <textarea

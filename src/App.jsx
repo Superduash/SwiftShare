@@ -7,7 +7,6 @@ import { motion, MotionConfig } from 'framer-motion'
 import toast, { Toaster, ToastBar, useToasterStore, resolveValue } from 'react-hot-toast'
 
 import { SocketProvider, useSocket } from './context/SocketContext'
-import { TransferProvider } from './context/TransferContext'
 import { ConnectionHealthProvider } from './context/ConnectionHealthContext'
 import { getSettings } from './utils/storage'
 import { reportClientError } from './services/api'
@@ -409,12 +408,10 @@ export default function App() {
       <MotionConfig reducedMotion={reducedMotion ? 'always' : 'never'}>
         <SocketProvider>
           <ConnectionHealthProvider>
-          <TransferProvider>
             <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
               <AppContent />
             </BrowserRouter>
             <ToastLimiter limit={2} />
-          </TransferProvider>
           </ConnectionHealthProvider>
         </SocketProvider>
       </MotionConfig>

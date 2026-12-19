@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useRef, useState, useCallback } from 'react'
+import React, { createContext, useContext, useEffect, useRef, useState, useCallback, useMemo } from 'react'
 import { pingServer, markBackendReachable } from '../services/api'
 import { useSocket } from './SocketContext'
 
@@ -257,8 +257,10 @@ export function ConnectionHealthProvider({ children }) {
     void checkHealth()
   }, [checkHealth, recomputeStatus])
 
+  const value = useMemo(() => ({ status, lastOk, forceCheck }), [status, lastOk, forceCheck])
+
   return (
-    <ConnectionHealthContext.Provider value={{ status, lastOk, forceCheck }}>
+    <ConnectionHealthContext.Provider value={value}>
       {children}
     </ConnectionHealthContext.Provider>
   )

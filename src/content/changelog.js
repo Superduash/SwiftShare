@@ -10,9 +10,9 @@ export const RELEASES = [
     title: 'Shared links work properly again',
     changes: [
       'Download, sender and admin links returned a "Page not found" status before the app loaded. They now open normally, and link previews show SwiftShare instead of an error.',
-      'Old pages like /online-clipboard and /how-it-works now forward to the home page.',
-      'The home page has its online clipboard heading, short explainer and FAQ back.',
+      'Old pages like /online-clipboard and /how-it-works now forward to the home page, which has its online clipboard heading, short explainer and FAQ back.',
       'After an update, the app reloads itself once instead of stopping at an "Update ready" screen.',
+      'Visits are counted like video views: one per person per page every 30 minutes, so reloading doesn\'t add more.',
     ],
   },
   {

@@ -3,8 +3,9 @@ import { useSearchParams, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Clock, Flame, FileQuestion, Home, ArrowRight, Search } from 'lucide-react'
 import { useSeo } from '../hooks/useSeo'
+import { LIMITS } from '../content/site'
 
-const CODE_LENGTH = 6
+const CODE_LENGTH = LIMITS.codeLength
 
 const STATES = {
   expired: {
