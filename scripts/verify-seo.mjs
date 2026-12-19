@@ -66,13 +66,13 @@ if (fs.existsSync(vercelPath)) {
   const vercelCfg = JSON.parse(fs.readFileSync(vercelPath, 'utf-8'))
   const expected = expectedRewrites()
   if (JSON.stringify(vercelCfg.rewrites) !== JSON.stringify(expected)) {
-    errors.push('vercel.json rewrites are out of sync with src/content/pages.js (run scripts/sync-vercel-rewrites.mjs)')
+    errors.push('vercel.json rewrites are out of sync (run scripts/sync-vercel-rewrites.mjs)')
   } else {
-    console.log('✓ vercel.json rewrites match pages.js')
+    console.log('✓ vercel.json rewrites point app routes at /app')
   }
   // With cleanUrls, a rewrite to /index.html falls through to 404.html.
-  if ((vercelCfg.rewrites || []).some((r) => r.destination === '/index.html')) {
-    errors.push('vercel.json must not rewrite to /index.html (cleanUrls turns it into a 404)')
+  if ((vercelCfg.rewrites || []).some((r) => /\.html$/.test(r.destination))) {
+    errors.push('vercel.json rewrites must not end in .html (with cleanUrls they fall through to 404)')
   }
   // Retired pages that Google indexed must keep forwarding to the home page.
   const legacy = ['/online-clipboard', '/how-it-works', '/airdrop-alternative', '/guides/:slug*']

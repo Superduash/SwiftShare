@@ -121,10 +121,10 @@ export default defineConfig(({ mode, isSsrBuild }) => {
           skipWaiting: true,
           // App shell (no prerendered page content). Admin is excluded so it
           // always loads fresh from the network.
-          navigateFallback: '/app.html',
-          // app.html is written by scripts/generate-seo.mjs after this
+          navigateFallback: '/app',
+          // /app (dist/app.html) is written by scripts/generate-seo.mjs after this
           // manifest is built, so list it here or the fallback isn't precached.
-          additionalManifestEntries: [{ url: '/app.html', revision: String(Date.now()) }],
+          additionalManifestEntries: [{ url: '/app', revision: String(Date.now()) }],
           navigateFallbackDenylist: [/^\/admin/, /^\/api/, /^\/socket\.io/, /^\/upload/, /^\/download/, /^\/sitemap\.xml/, /^\/robots\.txt/],
           // Store screenshots and social images are never needed offline.
           globIgnores: ['**/node_modules/**/*', '**/api/**/*', '**/socket.io/**/*', '**/upload/**/*', '**/download/**/*', '**/screenshot-*', '**/og/**', '**/og-image.*', '**/stats.html']

@@ -59,20 +59,13 @@
     }
   ],
   "rewrites": [
-    { "source": "/join", "destination": "/join.html" },
-    { "source": "/security", "destination": "/security.html" },
-    { "source": "/faq", "destination": "/faq.html" },
-    { "source": "/privacy", "destination": "/privacy.html" },
-    { "source": "/terms", "destination": "/terms.html" },
-    { "source": "/report-abuse", "destination": "/report-abuse.html" },
-    { "source": "/changelog", "destination": "/changelog.html" },
-    { "source": "/sender/:code", "destination": "/app.html" },
-    { "source": "/g/:code", "destination": "/app.html" },
-    { "source": "/s/:code", "destination": "/app.html" },
-    { "source": "/download/:code", "destination": "/app.html" },
-    { "source": "/expired", "destination": "/app.html" },
-    { "source": "/admin", "destination": "/app.html" },
-    { "source": "/admin/:path*", "destination": "/app.html" }
+    { "source": "/sender/:code", "destination": "/app" },
+    { "source": "/g/:code", "destination": "/app" },
+    { "source": "/s/:code", "destination": "/app" },
+    { "source": "/download/:code", "destination": "/app" },
+    { "source": "/expired", "destination": "/app" },
+    { "source": "/admin", "destination": "/app" },
+    { "source": "/admin/:path*", "destination": "/app" }
   ],
   "headers": [
     {
