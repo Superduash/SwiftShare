@@ -4,6 +4,7 @@
  * - No third-party scripts, no cross-site cookies, no canvas/hardware fingerprinting.
  * - Respects Do Not Track (DNT) & Global Privacy Control (GPC).
  * - Excludes admin navigation and authenticated admin sessions.
+ * - One view per person per page per 30 minutes, like video views.
  */
 
 import { resolveBackendUrl } from '../config/env'
@@ -47,9 +48,11 @@ function getSessionId() {
   }
 }
 
-async function getVisitorCountry() {
+const GEO_KEY = 'swiftshare_geo_country'
+
+async function lookupCountry() {
   try {
-    const cached = sessionStorage.getItem('swiftshare_geo_country')
+    const cached = sessionStorage.getItem(GEO_KEY)
     if (cached !== null) return cached
 
     const res = await fetch('/api/geo', {
@@ -59,13 +62,21 @@ async function getVisitorCountry() {
     if (res.ok) {
       const data = await res.json()
       const country = typeof data?.country === 'string' ? data.country.trim().toUpperCase() : ''
-      sessionStorage.setItem('swiftshare_geo_country', country)
+      sessionStorage.setItem(GEO_KEY, country)
       return country
     }
   } catch {
-    // Fail silently in local development or if edge function is unavailable
+    // No edge function in local dev; the view still counts without a country.
   }
   return ''
+}
+
+// The country is nice to have, never a reason to lose the view.
+function getVisitorCountry(timeoutMs = 1500) {
+  return Promise.race([
+    lookupCountry(),
+    new Promise((resolve) => setTimeout(() => resolve(''), timeoutMs)),
+  ])
 }
 
 export function normalizeRoute(pathname) {
@@ -100,29 +111,53 @@ export function shouldTrack() {
   return true
 }
 
-let lastTrackedRoute = null
-let lastTrackedTime = 0
+// Views count the way video views do:
+// - the page has to be on screen for a moment (2 s) or be used, so
+//   prefetches, background tabs that are never opened and instant bounces
+//   don't count;
+// - the same browser on the same page counts once per 30 minutes, so
+//   reloads don't inflate the numbers. The server applies the same rule.
+const VIEW_AFTER_MS = 2000
+const VIEW_WINDOW_MS = 30 * 60 * 1000
+const SEEN_KEY = 'swiftshare_seen'
 
-export async function trackPageView(pathname) {
-  if (!pathname) return
-  if (pathname.startsWith('/admin')) return
-  if (!shouldTrack()) return
-
-  const normalized = normalizeRoute(pathname)
-  const now = Date.now()
-
-  // Prevent duplicate beacons on hot component re-renders
-  if (lastTrackedRoute === normalized && now - lastTrackedTime < 3000) {
-    return
+function readSeen() {
+  try {
+    const seen = JSON.parse(localStorage.getItem(SEEN_KEY) || '{}')
+    return seen && typeof seen === 'object' ? seen : {}
+  } catch {
+    return {}
   }
-  lastTrackedRoute = normalized
-  lastTrackedTime = now
+}
+
+function seenRecently(route, now) {
+  const at = readSeen()[route]
+  return typeof at === 'number' && now - at < VIEW_WINDOW_MS
+}
+
+function markSeen(route, now) {
+  try {
+    const seen = readSeen()
+    for (const key of Object.keys(seen)) {
+      if (now - seen[key] >= VIEW_WINDOW_MS) delete seen[key]
+    }
+    seen[route] = now
+    localStorage.setItem(SEEN_KEY, JSON.stringify(seen))
+  } catch {}
+}
+
+let cancelPending = null
+
+async function sendView(route) {
+  const now = Date.now()
+  if (seenRecently(route, now)) return
+  markSeen(route, now)
 
   const country = await getVisitorCountry()
   const searchParams = new URLSearchParams(window.location.search)
 
   const payload = {
-    route: normalized,
+    route,
     ref: document.referrer || '',
     country,
     vid: getVisitorId(),
@@ -132,16 +167,15 @@ export async function trackPageView(pathname) {
     utm_campaign: searchParams.get('utm_campaign') || '',
   }
 
-  const endpoint = `${API_BASE}/api/analytics/pv`
+  // A neutral path: ad blockers drop requests to anything named "analytics".
+  const endpoint = `${API_BASE}/api/v`
   const jsonStr = JSON.stringify(payload)
 
-  if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+  if (typeof navigator.sendBeacon === 'function') {
     const blob = new Blob([jsonStr], { type: 'text/plain; charset=utf-8' })
-    const sent = navigator.sendBeacon(endpoint, blob)
-    if (sent) return
+    if (navigator.sendBeacon(endpoint, blob)) return
   }
 
-  // Fallback to fetch with keepalive
   try {
     fetch(endpoint, {
       method: 'POST',
@@ -151,4 +185,44 @@ export async function trackPageView(pathname) {
       credentials: 'omit',
     }).catch(() => {})
   } catch {}
+}
+
+export function trackPageView(pathname) {
+  if (typeof window === 'undefined' || !pathname) return
+  if (pathname.startsWith('/admin')) return
+  if (!shouldTrack()) return
+
+  // A new page replaces a view that hasn't counted yet.
+  if (cancelPending) cancelPending()
+
+  const route = normalizeRoute(pathname)
+  if (seenRecently(route, Date.now())) return
+
+  let timer = null
+  let done = false
+  const interactions = ['pointerdown', 'keydown', 'scroll', 'touchstart']
+
+  const cleanup = () => {
+    done = true
+    clearTimeout(timer)
+    document.removeEventListener('visibilitychange', onVisibility)
+    interactions.forEach((type) => window.removeEventListener(type, count, true))
+    if (cancelPending === cleanup) cancelPending = null
+  }
+
+  function count() {
+    if (done) return
+    cleanup()
+    sendView(route)
+  }
+
+  function onVisibility() {
+    clearTimeout(timer)
+    if (document.visibilityState === 'visible') timer = setTimeout(count, VIEW_AFTER_MS)
+  }
+
+  cancelPending = cleanup
+  document.addEventListener('visibilitychange', onVisibility)
+  interactions.forEach((type) => window.addEventListener(type, count, { capture: true, passive: true }))
+  onVisibility()
 }
