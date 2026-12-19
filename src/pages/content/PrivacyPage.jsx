@@ -51,7 +51,7 @@ export default function PrivacyPage() {
             ))}
           </ul>
           <p className="mt-2">
-            Page-view records are kept for {PRIVACY_FACTS.analyticsRetentionDays} days. Retained IP addresses on expired transfer records are scrubbed after 30 days.
+            {PRIVACY_FACTS.analyticsRetention} Retained IP addresses on expired transfer records are scrubbed after 30 days.
           </p>
         </div>
 

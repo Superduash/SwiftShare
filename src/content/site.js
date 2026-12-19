@@ -48,7 +48,7 @@ export const PRIVACY_FACTS = {
     'A random visitor ID stored in your browser and a random ID for this tab',
     'A one-way hash of your IP address and browser that changes every day',
   ],
-  analyticsRetentionDays: 400,
+  analyticsRetention: 'Page-view records are kept with no set end date, so the site can show all-time visit totals. They contain no IP address or name.',
   optOut: 'Turn on "Don\'t count my visits" in Settings, or enable Do Not Track or Global Privacy Control in your browser.',
   transfers: 'Files and text are stored in Cloudflare R2 until they expire or are deleted, then removed. Transfer records (code, sizes, times, device names and IP addresses for the activity log) are kept until the transfer is cleaned up.',
   encryption: 'Encrypted in transit with TLS. Stored files are not end-to-end encrypted: our servers can technically read them.',
