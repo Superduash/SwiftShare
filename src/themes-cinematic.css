@@ -1,10 +1,10 @@
-/* ═══════════════════════════════════════════════════════════════
+/* 
    SWIFTSHARE CINEMATIC THEMES v4.0 — 12-Theme System (Cinematic & New Light Twins)
    Defines: midnight, sakura, lavender, forest, volcanic,
             lilac (new), mint (new), ember (new)
-   ═══════════════════════════════════════════════════════════════ */
+   */
 
-/* ═══ MIDNIGHT — Deep Space with Blinking Stars (Dark, Sakura Pair) ═══ */
+/* MIDNIGHT — Deep Space with Blinking Stars (Dark, Sakura Pair) */
 [data-theme="midnight"] {
   --bg: #000000;
   --bg-raised: #030810;
@@ -87,7 +87,7 @@
   --theme-color: #000000;
 }
 
-/* ═══ SAKURA — Cherry Blossom Spring (Light, Midnight Pair) ═══ */
+/* SAKURA — Cherry Blossom Spring (Light, Midnight Pair) */
 [data-theme="sakura"] {
   --bg: #F5F9FC;
   --bg-raised: #FFFFFF;
@@ -170,7 +170,7 @@
   --theme-color: #F5F9FC;
 }
 
-/* ═══ LAVENDER — Cosmic Violet Nebula (Dark, Lilac Pair) ═══ */
+/* LAVENDER — Cosmic Violet Nebula (Dark, Lilac Pair) */
 [data-theme="lavender"] {
   --bg: #0A0618;
   --bg-raised: #120E24;
@@ -253,7 +253,7 @@
   --theme-color: #0A0618;
 }
 
-/* ═══ FOREST — Bioluminescent Emerald (Dark, Mint Pair) ═══ */
+/* FOREST — Bioluminescent Emerald (Dark, Mint Pair) */
 [data-theme="forest"] {
   --bg: #050C08;
   --bg-raised: #0A1610;
@@ -336,7 +336,7 @@
   --theme-color: #050C08;
 }
 
-/* ═══ VOLCANIC — Deep Crimson Magma (Dark, Ember Pair) ═══ */
+/* VOLCANIC — Deep Crimson Magma (Dark, Ember Pair) */
 [data-theme="volcanic"] {
   --bg: #0D0505;
   --bg-raised: #1A0C0C;
@@ -419,7 +419,7 @@
   --theme-color: #0D0505;
 }
 
-/* ═══ LILAC — Daylight Violet (Light, Lavender Pair) ═══ */
+/* LILAC — Daylight Violet (Light, Lavender Pair) */
 [data-theme="lilac"] {
   --bg: #F7F4FF;
   --bg-raised: #FFFFFF;
@@ -502,7 +502,7 @@
   --theme-color: #F7F4FF;
 }
 
-/* ═══ MINT — Sunlit Canopy (Light, Forest Pair) ═══ */
+/* MINT — Sunlit Canopy (Light, Forest Pair) */
 [data-theme="mint"] {
   --bg: #F1F8F3;
   --bg-raised: #FFFFFF;
@@ -585,7 +585,7 @@
   --theme-color: #F1F8F3;
 }
 
-/* ═══ EMBER — Coral-to-Crimson Sunlight (Light, Volcanic Pair) ═══ */
+/* EMBER — Coral-to-Crimson Sunlight (Light, Volcanic Pair) */
 [data-theme="ember"] {
   --bg: #FFF6F3;
   --bg-raised: #FFFFFF;
@@ -668,9 +668,9 @@
   --theme-color: #FFF6F3;
 }
 
-/* ═══════════════════════════════════════════════════════════════
+/* 
    ANIMATION KEYFRAMES
-   ═══════════════════════════════════════════════════════════════ */
+   */
 @keyframes ss-float-slow {
   0%   { transform: translate(0px, 0px) scale(1); }
   100% { transform: translate(4px, -10px) scale(1.08); }

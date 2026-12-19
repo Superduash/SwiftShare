@@ -155,7 +155,7 @@ export default function FilePreviewModal({ open, onClose, file, code, fileIndex,
 
   const handleMediaError = (event) => {
     if (mediaErrorTimer.current) return
-    
+
     const media = event?.target
     const errCode = media?.error?.code
     const errMsg = media?.error?.message || ''
@@ -178,7 +178,7 @@ export default function FilePreviewModal({ open, onClose, file, code, fileIndex,
 
   const handleImageError = () => {
     if (imgErrorTimer.current) return
-    
+
     console.error('[SwiftShare Preview] Image error', {
       file: file?.name,
       mime: file?.mimeType || file?.type,

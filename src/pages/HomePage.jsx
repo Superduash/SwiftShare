@@ -10,7 +10,6 @@ import {
 import toast from 'react-hot-toast'
 
 import { useSocket } from '../context/SocketContext'
-import { useTransfer } from '../context/TransferContext'
 import { uploadFiles, shareText } from '../services/api'
 import { getSettings, saveTransfer } from '../utils/storage'
 import { saveSenderPassword } from '../utils/passwordSession'
@@ -45,8 +44,7 @@ const FEATURES = [
 
 export default function HomePage() {
   const navigate = useNavigate()
-  const { socket, isConnected, socketId } = useSocket()
-  const { uploadState, setUploadProgress, startUpload, setError } = useTransfer()
+  const { socket, socketId } = useSocket()
 
   const initialSettings = getSettings()
   const [files, setFiles] = useState([])
@@ -148,7 +146,7 @@ export default function HomePage() {
     const transferSnapshot = {
       ...payload,
       code: normalizedTransferCode,
-      ownershipToken: payload?.ownershipToken, // FIX: Include in snapshot so it's cached
+      ownershipToken: payload?.ownershipToken, // Include in snapshot so it's cached
     }
     if (passwordProtected && password) saveSenderPassword(normalizedTransferCode, password)
     saveTransfer({
@@ -165,11 +163,11 @@ export default function HomePage() {
 
     setUploading(false)
 
-    // FIX: Pass ownershipToken directly in navigation state so SenderPage can access it
+    // Pass ownershipToken directly in navigation state so SenderPage can access it
     navigate(`/sender/${normalizedTransferCode}`, {
       state: {
         transfer: transferSnapshot,
-        ownershipToken: payload?.ownershipToken // FIX: Include ownership token
+        ownershipToken: payload?.ownershipToken // Include ownership token
       },
       replace: false
     })
@@ -480,8 +478,6 @@ export default function HomePage() {
     return () => window.removeEventListener('beforeunload', onBeforeUnload)
   }, [uploading])
 
-
-
   async function handleUpload() {
     if (!files.length) return toast.error('Select at least one file', { id: 'select-file' })
 
@@ -693,7 +689,7 @@ export default function HomePage() {
           {/* Desktop: split layout */}
           <div className="lg:grid lg:grid-cols-5 lg:gap-10">
 
-            {/* ═══ LEFT: Upload Zone (60%) ═══ */}
+            {/* LEFT: Upload Zone (60%) */}
             <div className="lg:col-span-3">
               <HomeHero />
 
@@ -762,10 +758,16 @@ export default function HomePage() {
                         <Upload size={24} style={{ color: 'var(--accent)' }} />
                       </motion.div>
                       <p className="font-display font-bold text-xl mb-1" style={{ color: 'var(--text)' }}>
-                        {isDragActive ? 'Drop it here!' : 'Drag & drop anywhere to start'}
+                        {isDragActive ? 'Drop to upload' : (
+                          <>
+                            <span className="only-pointer">Drag and drop files anywhere</span>
+                            <span className="only-touch">Pick files to send</span>
+                          </>
+                        )}
                       </p>
                       <p className="text-sm mb-3" style={{ color: 'var(--text-3)' }}>
-                        or use Ctrl+V to paste
+                        <span className="only-pointer">or press Ctrl+V to paste</span>
+                        <span className="only-touch">Photos, videos, documents or text</span>
                       </p>
                       <button
                         type="button"
@@ -1166,7 +1168,7 @@ export default function HomePage() {
                       <div className="text-left">
                         <p className="text-sm font-bold flex items-center gap-2" style={{ color: 'var(--text)' }}>
                           Receive a file
-                          <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded-md" style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}>
+                          <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded-md" style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}>
                             Got a code?
                           </span>
                         </p>
@@ -1181,7 +1183,7 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* ═══ RIGHT: Secondary info (40%) ═══ */}
+            {/* RIGHT: Secondary info (40%) */}
             <div className="lg:col-span-2 mt-10 lg:mt-0 space-y-6">
               <div className="hidden lg:block receive-beam-card-wrap w-full">
                 <div className="receive-beam-card-glow" />
@@ -1196,7 +1198,7 @@ export default function HomePage() {
                   <div className="flex-1 text-left">
                     <p className="text-sm font-bold flex items-center gap-2" style={{ color: 'var(--text)' }}>
                       Receive a file
-                      <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded-md" style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}>
+                      <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded-md" style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}>
                         Got a code?
                       </span>
                     </p>
@@ -1212,7 +1214,7 @@ export default function HomePage() {
                 animate={{ y: 0 }}
                 transition={{ delay: 0.2 }}
               >
-                <h3 className="text-xs font-semibold uppercase tracking-wider mb-3" style={{ color: 'var(--text-3)' }}>Why SwiftShare</h3>
+                <h3 className="text-[13px] font-semibold mb-3" style={{ color: 'var(--text-3)' }}>Why SwiftShare</h3>
                 <div className="grid grid-cols-2 gap-2">
                   {FEATURES.map(({ icon: Icon, title, desc }, idx) => (
                     <motion.div
@@ -1240,7 +1242,7 @@ export default function HomePage() {
                 animate={{ y: 0 }}
                 transition={{ delay: 0.3 }}
               >
-                <h3 className="text-xs font-semibold uppercase tracking-wider mb-4" style={{ color: 'var(--text-3)' }}>How it works</h3>
+                <h3 className="text-[13px] font-semibold mb-4" style={{ color: 'var(--text-3)' }}>How it works</h3>
                 <div className="space-y-4">
                   {[
                     { step: '1', label: 'Drop your file', desc: 'Drag, drop or paste. Text works too' },

@@ -16,7 +16,7 @@ export default function TransferStatsCard({ downloadCount, viewCount = 0 }) {
           Transfer Activity
         </h3>
       </div>
-      
+
       <div className="grid grid-cols-2 gap-4">
         <div className="flex flex-col">
           <div className="flex items-center gap-1.5 mb-1">
@@ -27,7 +27,7 @@ export default function TransferStatsCard({ downloadCount, viewCount = 0 }) {
             {downloadCount || 0}
           </span>
         </div>
-        
+
         <div className="flex flex-col">
           <div className="flex items-center gap-1.5 mb-1">
             <Eye size={14} style={{ color: 'var(--text-3)' }} />

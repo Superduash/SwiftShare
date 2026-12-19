@@ -1,9 +1,9 @@
-/* ═══════════════════════════════════════════════════════════════
+/* 
    SWIFTSHARE PREMIUM THEMES v4.0 — 12-Theme System Core
    Defines: sunrise (light), sunset (dark), dark (dark), light (light)
-   ═══════════════════════════════════════════════════════════════ */
+   */
 
-/* ═══ SUNRISE — Warm Cinematic Light (Hero Light, Sunset Pair) ═══ */
+/* SUNRISE — Warm Cinematic Light (Hero Light, Sunset Pair) */
 [data-theme="sunrise"] {
   --bg: #FDF9F3;
   --bg-raised: rgba(255, 255, 255, 0.97);
@@ -86,7 +86,7 @@
   --theme-color: #FDF9F3;
 }
 
-/* ═══ SUNSET DARK — Deep Ember Night (Hero Dark, Sunrise Pair) ═══ */
+/* SUNSET DARK — Deep Ember Night (Hero Dark, Sunrise Pair) */
 [data-theme="sunset"] {
   --bg: #0C0502;
   --bg-raised: #150A04;
@@ -169,7 +169,7 @@
   --theme-color: #0C0502;
 }
 
-/* ═══ DARK — True Neutral (Linear/Vercel Dark, Light Pair) ═══ */
+/* DARK — True Neutral (Linear/Vercel Dark, Light Pair) */
 [data-theme="dark"] {
   --bg: #09090B;
   --bg-raised: #111113;
@@ -252,7 +252,7 @@
   --theme-color: #09090B;
 }
 
-/* ═══ LIGHT — Clean SaaS White (Dark Pair) ═══ */
+/* LIGHT — Clean SaaS White (Dark Pair) */
 [data-theme="light"] {
   --bg: #FAFAFA;
   --bg-raised: #FFFFFF;

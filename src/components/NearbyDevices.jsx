@@ -352,7 +352,7 @@ function NearbyDevices({ currentTransferCode = '', currentFilename = '' }) {
       <motion.div initial={{ y: 6 }} animate={{ y: 0 }} transition={{ delay: 0.2 }}>
         <div className="flex items-center gap-2 mb-2.5">
           <Wifi size={14} style={{ color: 'var(--accent)' }} className="animate-pulse" />
-          <h3 className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-3)' }}>
+          <h3 className="text-[13px] font-semibold" style={{ color: 'var(--text-3)' }}>
             Transfers on Local Wi-Fi
           </h3>
         </div>
@@ -371,7 +371,7 @@ function NearbyDevices({ currentTransferCode = '', currentFilename = '' }) {
       <motion.div initial={{ y: 6 }} animate={{ y: 0 }} transition={{ delay: 0.2 }}>
         <div className="flex items-center gap-2 mb-2.5">
           <WifiOff size={14} style={{ color: 'var(--danger)' }} />
-          <h3 className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-3)' }}>
+          <h3 className="text-[13px] font-semibold" style={{ color: 'var(--text-3)' }}>
             Transfers on Local Wi-Fi
           </h3>
         </div>
@@ -380,7 +380,7 @@ function NearbyDevices({ currentTransferCode = '', currentFilename = '' }) {
           <p className="text-xs mb-2" style={{ color: 'var(--text-4)' }}>
             Unable to connect to discovery service
           </p>
-          <button 
+          <button
             className="btn-ghost text-xs !py-1 !px-3"
             onClick={handleManualRefresh}
             disabled={!isConnected}
@@ -399,19 +399,19 @@ function NearbyDevices({ currentTransferCode = '', currentFilename = '' }) {
         <div className="flex items-center justify-between mb-2.5">
           <div className="flex items-center gap-2">
             <Wifi size={14} style={{ color: 'var(--text-4)' }} />
-            <h3 className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-3)' }}>
+            <h3 className="text-[13px] font-semibold" style={{ color: 'var(--text-3)' }}>
               Local Wi-Fi &amp; Hotspot Transfers
             </h3>
           </div>
-          <button 
+          <button
             className="btn-icon !w-6 !h-6 cursor-pointer"
             onClick={handleManualRefresh}
             disabled={refreshing}
             title="Scan for local transfers"
             aria-label="Scan for local transfers"
           >
-            <RefreshCw 
-              size={12} 
+            <RefreshCw
+              size={12}
               className={refreshing ? 'animate-spin' : ''}
               style={{ color: refreshing ? 'var(--accent)' : 'var(--text-4)' }}
             />
@@ -442,7 +442,7 @@ function NearbyDevices({ currentTransferCode = '', currentFilename = '' }) {
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-wrap">
           <div className="flex items-center gap-1.5 shrink-0">
             <Wifi size={14} style={{ color: 'var(--success)' }} className="shrink-0" />
-            <h3 className="text-xs font-semibold uppercase tracking-wider whitespace-nowrap" style={{ color: 'var(--text-3)' }}>
+            <h3 className="text-[13px] font-semibold whitespace-nowrap" style={{ color: 'var(--text-3)' }}>
               Local Wi-Fi &amp; Hotspot Transfers
             </h3>
           </div>
@@ -453,15 +453,15 @@ function NearbyDevices({ currentTransferCode = '', currentFilename = '' }) {
             {devices.length} available
           </span>
         </div>
-        <button 
+        <button
           className="btn-icon !w-7 !h-7 shrink-0 cursor-pointer"
           onClick={handleManualRefresh}
           disabled={refreshing}
           title="Refresh nearby transfers"
           aria-label="Refresh nearby transfers"
         >
-          <RefreshCw 
-            size={13} 
+          <RefreshCw
+            size={13}
             className={refreshing ? 'animate-spin' : ''}
             style={{ color: refreshing ? 'var(--accent)' : 'var(--text-4)' }}
           />

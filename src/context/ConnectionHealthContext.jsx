@@ -36,7 +36,6 @@ export function ConnectionHealthProvider({ children }) {
   const [status, setStatus] = useState(() => (typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'connected'))
   const [lastOk, setLastOk] = useState(null)
 
-  const mountTimeRef = useRef(Date.now())
   const everConnectedRef = useRef(false)
   const intervalRef = useRef(null)
   const failureCountRef = useRef(0)
@@ -121,17 +120,17 @@ export function ConnectionHealthProvider({ children }) {
   // ── Ping-based health check ───────────────────────────────────────────────
   const checkHealth = useCallback(async () => {
     if (checkingRef.current) return
-    
+
     // Skip ping if tab is hidden - no point pinging when user isn't looking
     if (typeof document !== 'undefined' && document.hidden) {
       return
     }
-    
+
     // Skip ping if socket is already connected and healthy - socket.io handles its own heartbeat
     if (socketConnectedRef.current && pingOkRef.current && failureCountRef.current === 0) {
       return
     }
-    
+
     checkingRef.current = true
 
     try {

@@ -3,12 +3,12 @@ import { motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { formatSpeed, formatETA } from '../hooks/useSpeedCalculator'
 
-export default function ProgressBar({ 
-  percent = 0, 
-  speed = 0, 
-  eta = 0, 
-  label = 'Uploading...', 
-  showSpeed = true, 
+export default function ProgressBar({
+  percent = 0,
+  speed = 0,
+  eta = 0,
+  label = 'Uploading...',
+  showSpeed = true,
   indeterminate = false,
   shimmerActive = false,
   onCancel = null,
@@ -24,7 +24,7 @@ export default function ProgressBar({
       lastPercent.current = newPercent;
     }
   }, [percent]);
-  
+
   const etaText = formatETA(eta);
   const safePercent = Number.isFinite(clampedPercent) ? clampedPercent : 0;
   const scaleX = Math.max(0, Math.min(1, safePercent / 100));
@@ -57,10 +57,10 @@ export default function ProgressBar({
               </motion.span>
             )}
             {showSpeed && speed > 0 && !indeterminate && (
-              <motion.span 
+              <motion.span
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                className="text-xs ml-2 tabular-nums inline-flex items-center gap-1.5" 
+                className="text-xs ml-2 tabular-nums inline-flex items-center gap-1.5"
                 style={{ color: 'var(--text-3)' }}
               >
                 <span>{formatSpeed(speed)}</span>
@@ -80,46 +80,46 @@ export default function ProgressBar({
           )}
         </div>
       </div>
-      
-      <div 
+
+      <div
         className="h-2 w-full rounded-full relative overflow-hidden"
         style={{ background: 'var(--border)', transform: 'translateZ(0)' }}
       >
         {indeterminate ? (
           <motion.div
             className={`absolute top-0 bottom-0 rounded-full ${shimmerActive ? 'shimmer-active' : ''}`}
-            style={{ 
+            style={{
               ...(!shimmerActive && { background: 'var(--progress-fill, var(--accent))' }),
               width: '40%',
               willChange: 'transform'
             }}
-            animate={{ 
-              x: ['-100%', '250%'] 
+            animate={{
+              x: ['-100%', '250%']
             }}
-            transition={{ 
-              repeat: Infinity, 
-              duration: 1.2, 
-              ease: 'easeInOut' 
+            transition={{
+              repeat: Infinity,
+              duration: 1.2,
+              ease: 'easeInOut'
             }}
           />
         ) : (
           <motion.div
             className="absolute top-0 left-0 bottom-0 origin-left rounded-full"
-            style={{ 
+            style={{
               background: 'var(--progress-fill, var(--accent))',
               width: '100%',
               willChange: 'transform'
             }}
             initial={{ scaleX: 0 }}
             animate={{ scaleX }}
-            transition={{ 
+            transition={{
               type: 'tween',
               ease: 'easeOut',
               duration: 0.3
             }}
           />
         )}
-        
+
         <motion.div
           className="absolute top-0 bottom-0 left-0 origin-left pointer-events-none mix-blend-overlay"
           style={{

@@ -54,7 +54,7 @@ function FileCardBase({
 
   // Long press detection for mobile context menus
   const timerRef = useRef(null)
-  
+
   const handleTouchStart = (e) => {
     if (!onContextMenu) return
     const touch = e.touches[0]

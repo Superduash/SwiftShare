@@ -325,7 +325,7 @@ const MistCloud = memo(function MistCloud({ m }) {
 const ForestScene = memo(function ForestScene() {
   const density = getParticleDensity()
   const isMobile = useIsMobile()
-  
+
   const fireflies = useMemo(() => {
     const r = makeRand(66)
     const count = Math.floor(32 * density)
@@ -417,7 +417,7 @@ const Ember = memo(function Ember({ e }) {
 const VolcanicScene = memo(function VolcanicScene() {
   const density = getParticleDensity()
   const isMobile = useIsMobile()
-  
+
   const embers = useMemo(() => {
     const r = makeRand(77)
     const count = Math.floor(38 * density)

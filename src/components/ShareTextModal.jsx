@@ -50,7 +50,7 @@ function ShareTextModal({ open, onClose, onShare }) {
     const handlePaste = (e) => {
       // Only handle if textarea is not focused (global paste)
       if (document.activeElement === textareaRef.current) return
-      
+
       const text = e.clipboardData?.getData('text')
       if (text && !content) {
         e.preventDefault()
@@ -173,8 +173,8 @@ function ShareTextModal({ open, onClose, onShare }) {
                   <label className="text-xs font-semibold" style={{ color: 'var(--text-3)' }}>
                     Content
                   </label>
-                  <span 
-                    className="text-xs font-mono tabular-nums" 
+                  <span
+                    className="text-xs font-mono tabular-nums"
                     style={{ color: isOverLimit ? 'var(--danger)' : 'var(--text-4)' }}
                   >
                     {formatBytes(byteCount)} / 256 KB

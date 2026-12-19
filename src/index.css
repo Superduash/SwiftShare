@@ -42,7 +42,7 @@ button, a, input, select, textarea, [role="button"], [tabindex] {
   --page-max-narrow: 34rem;
   --app-vh: 1vh;
   --app-header-offset: calc(var(--safe-top) + var(--navbar-height) + var(--connection-banner-height));
-  
+
   /* Theme variable aliases */
   --surface-card: var(--surface);
   --bg-elevated: var(--surface);
@@ -87,7 +87,6 @@ html {
   width: 100%;
 }
 
-
 /* Fix for React root to fill viewport */
 #root {
   min-height: 100vh;
@@ -96,8 +95,6 @@ html {
   width: 100%;
   overflow-x: hidden;
 }
-
-
 
 .min-h-screen {
   min-height: calc(var(--app-vh) * 100);
@@ -108,30 +105,30 @@ html {
     min-height: 100dvh;
   }
 }
-input, button, textarea, select { 
+input, button, textarea, select {
   font: inherit;
   /* Premium text rendering */
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   /* Prevent blur on interactions - use translate3d for GPU */
-  
+
   backface-visibility: hidden;
 
 }
 
-img { 
-  max-width: 100%; 
+img {
+  max-width: 100%;
   display: block;
   /* Premium image rendering */
   image-rendering: crisp-edges;
-  
+
   backface-visibility: hidden;
 }
 
 svg {
   /* Crisp SVG rendering with proper antialiasing */
   shape-rendering: geometricPrecision;
-  
+
   backface-visibility: hidden;
   /* Smooth SVG animations */
 
@@ -139,32 +136,32 @@ svg {
 a { color: inherit; text-decoration: none; }
 ::selection { background: var(--accent-medium); color: var(--text); }
 
-/* ═══════════════════════════════════════════
+/* 
    UTILITY CLASSES
-   ═══════════════════════════════════════════ */
+   */
 @layer components {
   /* Performance: CSS Containment for cards - optimize paint and layout */
   .surface-card,
   .surface-card-flat {
     contain: layout style paint;
   }
-  
+
   .surface-card {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: clamp(16px, 4vw, 20px);
     box-shadow: var(--shadow-card), var(--inset-shadow, none);
     /* Premium easing with natural deceleration */
-    transition: 
+    transition:
       box-shadow 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
       border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
       transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
     /* Prevent pixelation on hover - use translate3d */
-    
+
     backface-visibility: hidden;
 
     /* Optimize compositing */
-  
+
   }
   .surface-card:hover {
     box-shadow: var(--shadow-elevated, var(--shadow-card, 0 4px 24px rgba(0,0,0,0.08))), var(--shadow-ambient, none), var(--inset-shadow, none);
@@ -177,10 +174,10 @@ a { color: inherit; text-decoration: none; }
     border: 1px solid var(--border);
     border-radius: clamp(12px, 3vw, 16px);
     box-shadow: var(--shadow-card), var(--inset-shadow, none);
-    
+
     backface-visibility: hidden;
 
-    transition: 
+    transition:
       background 0.25s cubic-bezier(0.4, 0, 0.2, 1),
       border-color 0.25s cubic-bezier(0.4, 0, 0.2, 1),
       transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
@@ -212,7 +209,7 @@ a { color: inherit; text-decoration: none; }
     border: none;
     cursor: pointer;
     box-shadow: none !important;
-    transition: 
+    transition:
       background 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
       transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
     min-height: 48px;
@@ -225,15 +222,15 @@ a { color: inherit; text-decoration: none; }
     transform: translateY(-2px) scale(1.02);
     box-shadow: none !important;
   }
-  .btn-primary:active:not(:disabled) { 
+  .btn-primary:active:not(:disabled) {
     transform: translateY(0px) scale(0.96);
     box-shadow: none !important;
     transition-duration: 0.1s;
   }
 
-  .btn-primary:disabled { 
-    opacity: 0.5; 
-    cursor: not-allowed; 
+  .btn-primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
     box-shadow: none !important;
   }
 
@@ -252,18 +249,18 @@ a { color: inherit; text-decoration: none; }
     border: 1px solid var(--accent-soft);
     cursor: pointer;
     /* Smooth responsive transitions */
-    transition: 
+    transition:
       background 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
       border-color 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
       transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
       box-shadow 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
       color 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
     min-height: 44px;
-    
+
     backface-visibility: hidden;
 
     -webkit-tap-highlight-color: transparent;
-  
+
   }
   .btn-secondary:hover:not(:disabled) {
     background: var(--accent-medium);
@@ -276,7 +273,6 @@ a { color: inherit; text-decoration: none; }
     box-shadow: 0 2px 8px var(--accent-glow);
     transition-duration: 0.1s;
   }
-
 
   .btn-danger {
     display: inline-flex;
@@ -292,7 +288,7 @@ a { color: inherit; text-decoration: none; }
     border-radius: 16px;
     border: 1px solid var(--danger-soft);
     cursor: pointer;
-    transition: 
+    transition:
       background 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
       border-color 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
       transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
@@ -328,19 +324,18 @@ a { color: inherit; text-decoration: none; }
     border: none;
     cursor: pointer;
     /* Fast, responsive transitions */
-    transition: 
+    transition:
       background 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
       color 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
       transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
     min-height: 36px;
-    
+
     backface-visibility: hidden;
     -webkit-tap-highlight-color: transparent;
   }
-  
 
-  .btn-ghost:hover:not(:disabled) { 
-    background: var(--accent-soft); 
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--accent-soft);
     color: var(--accent);
     transform: translateY(-1px);
   }
@@ -396,17 +391,17 @@ a { color: inherit; text-decoration: none; }
     color: var(--text-3);
     cursor: pointer;
     /* Snappy icon button transitions */
-    transition: 
+    transition:
       background 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
       color 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
       transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-    
+
     backface-visibility: hidden;
 
     -webkit-tap-highlight-color: transparent;
   }
-  .btn-icon:hover { 
-    background: var(--surface-hover); 
+  .btn-icon:hover {
+    background: var(--surface-hover);
     color: var(--text);
     transform: scale(1.05);
   }
@@ -427,15 +422,15 @@ a { color: inherit; text-decoration: none; }
     background: transparent;
     color: var(--text-3);
     cursor: pointer;
-    transition: 
+    transition:
       background 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
       color 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
       transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
     backface-visibility: hidden;
     -webkit-tap-highlight-color: transparent;
   }
-  .btn-icon-sm:hover { 
-    background: var(--surface-hover); 
+  .btn-icon-sm:hover {
+    background: var(--surface-hover);
     color: var(--text);
     transform: scale(1.05);
   }
@@ -469,18 +464,18 @@ a { color: inherit; text-decoration: none; }
     background: var(--drop-zone-bg);
     border-radius: clamp(16px, 4vw, 20px);
     /* Smooth, weighted transitions */
-    transition: 
+    transition:
       border-color 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
       background 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
       transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
       box-shadow 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
     cursor: pointer;
-    
+
     backface-visibility: hidden;
     -webkit-tap-highlight-color: transparent;
     /* Optimize for desktop only */
   }
-  
+
   @media (min-width: 769px) {
     .drop-zone {
       will-change: transform, box-shadow;
@@ -531,7 +526,6 @@ a { color: inherit; text-decoration: none; }
     transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     -webkit-tap-highlight-color: transparent;
   }
-
 
   .app-main-offset {
     padding-top: var(--app-header-offset);
@@ -614,7 +608,7 @@ a { color: inherit; text-decoration: none; }
 /* Logo hover glow effect - Base (overridden by theme-specific styles) */
 .logo-icon {
   /* Premium spring easing for natural feel */
-  transition: 
+  transition:
     transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1),
     box-shadow 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
   /* Optimize compositing */
@@ -624,15 +618,14 @@ a { color: inherit; text-decoration: none; }
   box-shadow: 0 4px 20px var(--accent-glow), 0 0 40px var(--accent-glow) !important;
 }
 
-
-/* ════════════════════════════════════════════
+/* 
    REDUCE MOTION — Zero-lag, multi-layer hard stop
-   ════════════════════════════════════════════
+   
    Layer 1 (CSS):      animation:none + transition:none — hard kills all CSS motion
    Layer 2 (JS):       Web Animations API cancelled synchronously on click (SettingsPanel.jsx)
    Layer 3 (React):    AmbientBackground unmounted via MutationObserver (same frame)
    Layer 4 (FM):       Framer Motion via <MotionConfig reducedMotion="always"> in App.jsx
-   ════════════════════════════════════════════ */
+   */
 body.reduce-motion,
 body.reduce-motion *,
 body.reduce-motion *::before,
@@ -648,12 +641,12 @@ body.reduce-motion .shimmer-block {
   animation: none !important;
 }
 
-/* ═══════════════════════════════════════════
+/* 
    KEYFRAME ANIMATIONS - PREMIUM MOTION v2.0
-   ═══════════════════════════════════════════ */
-/* ═══════════════════════════════════════════════════════════════
+   */
+/* 
    AMBIENT BACKGROUND ANIMATIONS - GPU OPTIMIZED
-   ═══════════════════════════════════════════════════════════════ */
+   */
 
 /* CRITICAL: Use only transform and opacity for 60fps animations */
 /* These properties are GPU-accelerated and don't trigger layout/paint */
@@ -773,9 +766,9 @@ body.reduce-motion .shimmer-block {
   animation: bounce-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-/* ═══════════════════════════════════════════════════════════════
+/* 
    RECEIVE FILE CTA — ROTATING GLOWING OUTLINE BEAM
-   ═══════════════════════════════════════════════════════════════ */
+   */
 .receive-beam-card-wrap {
   position: relative;
   border-radius: clamp(16px, 4vw, 20px);
@@ -861,9 +854,9 @@ body.reduce-motion .receive-beam-card-wrap {
   padding: 0;
 }
 
-/* ═══════════════════════════════════════════
+/* 
    MOBILE & RESPONSIVE ENHANCEMENTS
-   ═══════════════════════════════════════════ */
+   */
 
 /* Touch-friendly tap targets (minimum 44x44px for iOS/Android) */
 @media (max-width: 768px) {
@@ -912,7 +905,7 @@ body.reduce-motion .receive-beam-card-wrap {
     -webkit-touch-callout: default;
     user-select: text;
   }
-  
+
   /* Critical: Prevent layout collapse on mobile */
   .container, .max-w-6xl, .max-w-5xl, .max-w-4xl {
     width: 100%;
@@ -921,18 +914,18 @@ body.reduce-motion .receive-beam-card-wrap {
     padding-right: 16px;
     box-sizing: border-box;
   }
-  
+
   /* Preserve intentional multi-column grids — only collapse grids that have
      no explicit column count set (i.e. bare .grid with no grid-cols-N) */
   .grid:not([class*="grid-cols-"]) {
     grid-template-columns: 1fr;
   }
-  
+
   /* Never wrap items inside a flex row that declares explicit gap (deliberate layout) */
   .flex.gap-1, .flex.gap-2, .flex.gap-3, .flex.gap-4 {
     flex-wrap: nowrap;
   }
-  
+
   /* Prevent negative margins from squishing layout */
   * {
     min-width: 0;
@@ -946,7 +939,7 @@ body.reduce-motion .receive-beam-card-wrap {
     overflow-x: hidden;
     width: 100%;
   }
-  
+
   #root {
     width: 100%;
     overflow-x: hidden;
@@ -992,59 +985,59 @@ body.reduce-motion .receive-beam-card-wrap {
     max-height: 90vh;
     border-radius: 20px 20px 0 0;
   }
-  
+
   /* Fix mobile layout spacing - critical for preventing squishing */
   .space-y-4 > * + * {
     margin-top: 1rem !important;
   }
-  
+
   .space-y-6 > * + * {
     margin-top: 1.5rem !important;
   }
-  
+
   .space-y-8 > * + * {
     margin-top: 2rem !important;
   }
-  
+
   /* Ensure minimum padding in containers */
   .p-4 {
     padding: 1rem !important;
   }
-  
+
   .p-6 {
     padding: 1.5rem !important;
   }
-  
+
   .py-8 {
     padding-top: 2rem !important;
     padding-bottom: 2rem !important;
   }
-  
+
   .py-12 {
     padding-top: 3rem !important;
     padding-bottom: 3rem !important;
   }
-  
+
   /* Fix grid gaps on mobile */
   .gap-4 {
     gap: 1rem !important;
   }
-  
+
   .gap-6 {
     gap: 1.5rem !important;
   }
-  
+
   /* Ensure sections don't overlap */
   section, .section {
     margin-bottom: 24px !important;
   }
-  
+
   /* File upload area spacing */
   .file-list {
     margin-top: 16px !important;
     margin-bottom: 16px !important;
   }
-  
+
   /* Settings and controls spacing */
   .controls-section {
     margin-top: 20px !important;
@@ -1148,9 +1141,9 @@ body.reduce-motion .receive-beam-card-wrap {
   }
 }
 
-/* ═══════════════════════════════════════════════════════════════
+/* 
    PERFORMANCE & QUALITY ENHANCEMENTS - PREMIUM POLISH v2.0
-   ═══════════════════════════════════════════════════════════════ */
+   */
 
 /* NOTE: The [style*="animation"] rule with will-change/backface-visibility was removed.
    It caused browsers to cache the base transform before CSS custom properties
@@ -1163,7 +1156,7 @@ body.reduce-motion .receive-beam-card-wrap {
     /* Premium subpixel rendering on high-DPI */
     -webkit-font-smoothing: antialiased;
   }
-  
+
   img, video {
     /* Crisp image rendering on Retina */
     image-rendering: crisp-edges;
@@ -1187,8 +1180,6 @@ img[width], img[height] {
 .drop-zone.active {
   will-change: transform, box-shadow;
 }
-
-
 
 /* Optimize text rendering for headings and bold text */
 h1, h2, h3, h4, h5, h6, .font-bold, .font-semibold {
@@ -1219,9 +1210,9 @@ h1, h2, h3, h4, h5, h6, .font-bold, .font-semibold {
   -webkit-backdrop-filter: blur(12px);
 }
 
-/* ═══════════════════════════════════════════════════════════════
+/* 
    LOW-END DEVICE OPTIMIZATION - Performance Layer
-   ═══════════════════════════════════════════════════════════════ */
+   */
 
 /* 1. Reduce animation complexity on low-end devices */
 @media (max-width: 768px) {
@@ -1233,14 +1224,14 @@ h1, h2, h3, h4, h5, h6, .font-bold, .font-semibold {
     /* Disable transform-based hover effects on touch devices */
     transform: none !important;
   }
-  
+
   /* Simplify drop zone animation */
   .drop-zone.active {
     animation: none !important;
     border-color: var(--drop-zone-active-border);
     background: var(--drop-zone-active-bg);
   }
-  
+
   /* Reduce logo animation complexity */
   .logo-icon:hover {
     transform: none !important;
@@ -1257,22 +1248,22 @@ h1, h2, h3, h4, h5, h6, .font-bold, .font-semibold {
     /* Remove will-change when not hovering (mobile has no hover) */
     will-change: auto !important;
   }
-  
+
   /* Optimize list rendering */
   [class*="space-y"] > * {
     /* CSS containment for list items */
     contain: layout style paint;
   }
-  
+
   /* Reduce shadow complexity for better mobile performance */
   .surface-card-flat {
     box-shadow: 0 1px 3px rgba(0,0,0,0.08) !important;
   }
-  
+
   .surface-card-flat:hover {
     box-shadow: 0 2px 6px rgba(0,0,0,0.12) !important;
   }
-  
+
   /* Simplify shadows on mobile */
   .btn-primary {
     box-shadow: none !important;
@@ -1280,7 +1271,7 @@ h1, h2, h3, h4, h5, h6, .font-bold, .font-semibold {
   .surface-card {
     box-shadow: var(--shadow-card) !important;
   }
-  
+
   /* Disable blur effects on low-end devices */
   @supports not (backdrop-filter: blur(10px)) {
     .glass,
@@ -1299,7 +1290,7 @@ h1, h2, h3, h4, h5, h6, .font-bold, .font-semibold {
     text-rendering: optimizeSpeed;
     -webkit-font-smoothing: subpixel-antialiased;
   }
-  
+
   h1, h2, h3, h4, h5, h6 {
     /* Keep quality for headings */
     text-rendering: optimizeLegibility;
@@ -1324,7 +1315,7 @@ h1, h2, h3, h4, h5, h6, .font-bold, .font-semibold {
   .surface-card-flat {
     contain: layout style paint;
   }
-  
+
   /* Reserve space for lazy-loaded content */
   [loading="lazy"] {
     min-height: 100px;
@@ -1337,12 +1328,12 @@ h1, h2, h3, h4, h5, h6, .font-bold, .font-semibold {
   *:hover {
     transform: none !important;
   }
-  
+
   /* Faster tap feedback */
   button, a, [role="button"] {
     transition-duration: 0.1s !important;
   }
-  
+
   button:active, a:active, [role="button"]:active {
     transition-duration: 0.05s !important;
   }
@@ -1354,7 +1345,7 @@ h1, h2, h3, h4, h5, h6, .font-bold, .font-semibold {
   * {
     will-change: auto !important;
   }
-  
+
   /* Only promote actively animating elements */
   [data-framer-appear-id],
   [data-projection-id],
@@ -1387,7 +1378,7 @@ h1, h2, h3, h4, h5, h6, .font-bold, .font-semibold {
     align-items: center !important;
     justify-content: center !important;
   }
-  
+
   .hide-on-touch {
     display: none !important;
   }
@@ -1422,3 +1413,11 @@ h1, h2, h3, h4, h5, h6, .font-bold, .font-semibold {
 .content-prose th, .content-prose td { text-align: left; padding: 0.625rem 0.75rem; border-bottom: 1px solid var(--border); vertical-align: top; }
 .content-prose th { color: var(--text); font-weight: 600; background: var(--bg-elevated); }
 .content-prose td { color: var(--text-2); }
+
+/* Touch vs pointer copy: decided by CSS so prerendered HTML and the app agree
+   and nothing swaps after load. */
+.only-touch { display: none; }
+@media (hover: none) and (pointer: coarse) {
+  .only-touch { display: inline; }
+  .only-pointer { display: none; }
+}

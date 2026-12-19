@@ -132,7 +132,7 @@ export default function DownloadPage() {
   const [textLoading, setTextLoading] = useState(false)
   const [contextMenu, setContextMenu] = useState({ open: false, x: 0, y: 0, index: null })
   const [burnClaimed, setBurnClaimed] = useState(false)
-  
+
   const verifiedPasswordRef = useRef('')
   const downloadingRef = useRef(false)
   const mountedRef = useRef(true)
@@ -182,7 +182,7 @@ export default function DownloadPage() {
       // Use navigator.sendBeacon for more reliable delivery during unmount
       const url = `${import.meta.env.VITE_API_URL || window.location.origin}/api/transfer/${normalizedCode}/burn-finalize`
       navigator.sendBeacon(url, new Blob([JSON.stringify({})], { type: 'application/json' }))
-      
+
       // Fallback/parallel fetch with keepalive for environments where beacon fails or headers are needed
       fetch(url, {
         method: 'POST',
@@ -192,7 +192,7 @@ export default function DownloadPage() {
         },
         keepalive: true
       }).catch(() => {})
-      
+
       updateTransferStatus(normalizedCode, 'DELETED')
     } catch {
       // Cleanup service will finalize stale claimed sessions if this request fails during tab close.
@@ -205,11 +205,11 @@ export default function DownloadPage() {
       isUnloadingRef.current = true
     }
     window.addEventListener('beforeunload', handleBeforeUnload)
-    
+
     return () => {
       window.removeEventListener('beforeunload', handleBeforeUnload)
-      
-      // If we are unmounting but NOT unloading the browser document, 
+
+      // If we are unmounting but NOT unloading the browser document,
       // it means the user clicked a link to navigate away (e.g. to Home).
       // We finalize immediately without waiting 15 seconds.
       if (!isUnloadingRef.current) {
@@ -282,9 +282,6 @@ export default function DownloadPage() {
       setTransferStatus(merged.status)
     }
 
-    const firstFile = merged?.files?.[0]
-    const firstFileType = String(firstFile?.mimeType || firstFile?.type || '').toLowerCase()
-
     if (persist) {
       const persisted = saveCachedTransfer(normalizedCode, merged) || merged
       saveTransfer({
@@ -342,15 +339,15 @@ export default function DownloadPage() {
       if (outcome.ok) {
         const data = outcome.data
         const status = String(data?.status || '').toUpperCase()
-        
+
         // CLAIMED: burn transfer has an active claimant — never render content
         if (status === 'CLAIMED') {
           removeCachedTransfer(normalizedCode)
           setBurnClaimed(true)
           return
         }
-        
-        // FIX: Handle CONSUMED state - burn transfer already downloaded
+
+        // Handle CONSUMED state - burn transfer already downloaded
         if (status === 'CONSUMED') {
           updateTransferStatus(normalizedCode, 'CONSUMED')
           // For the owner who downloaded it, show success state
@@ -364,7 +361,7 @@ export default function DownloadPage() {
           navigate('/expired?reason=burned', { replace: true })
           return
         }
-        
+
         if (status === 'EXPIRED' || status === 'CANCELLED' || status === 'DELETED') {
           updateTransferStatus(normalizedCode, status)
           removeCachedTransfer(normalizedCode)
@@ -503,9 +500,9 @@ export default function DownloadPage() {
 
   useEffect(() => {
     if (!normalizedCode || !meta?.burnAfterDownload) return
-    
+
     const channel = new BroadcastChannel(`swiftshare:burn:${normalizedCode}`)
-    
+
     channel.onmessage = (e) => {
       if (e.data === 'ping') {
         if (isBurnClaimedRef.current) channel.postMessage('pong')
@@ -550,7 +547,7 @@ export default function DownloadPage() {
     }
 
     connectRoom()
-    
+
     // Single source of truth: calculate from expiresAt every second
     const timerRef = { current: null }
     timerRef.current = setInterval(() => {
@@ -560,7 +557,7 @@ export default function DownloadPage() {
         setSecondsRemaining(seconds)
       }
     }, 1000)
-    
+
     const onExpired = () => {
       setTransferStatus('EXPIRED')
       patchCachedTransfer({ status: 'EXPIRED' })
@@ -697,7 +694,6 @@ export default function DownloadPage() {
     setDownloaded(false)
     setDownloading(true)
 
-    let downloadSucceeded = false
     try {
       if (meta?.burnAfterDownload) {
         isBurnClaimedRef.current = true
@@ -711,7 +707,6 @@ export default function DownloadPage() {
         downloadSessionId: sessionIdRef.current,
       })
 
-      downloadSucceeded = true
       downloadedAnyRef.current = true
       setDownloaded(true)
 
@@ -727,7 +722,7 @@ export default function DownloadPage() {
           // Ignore import error
         }
       }
-      
+
       if (currentSettings.confettiEnabled && !meta?.burnAfterDownload && confettiModule) {
         try {
           const confetti = confettiModule.default
@@ -737,7 +732,7 @@ export default function DownloadPage() {
           const success = getComputedStyle(root).getPropertyValue('--success').trim()
           if (accent) themeColors.push(accent)
           if (success) themeColors.push(success)
-          
+
           confetti({
             particleCount: 72,
             spread: 80,
@@ -782,7 +777,7 @@ export default function DownloadPage() {
 
       const pw = verifiedPasswordRef.current || undefined
       const total = meta?.files?.length || 0
-      
+
       const triggerFileDownload = (url, filename) => {
         const isIos = typeof navigator !== 'undefined' && /iPad|iPhone|iPod/.test(navigator.userAgent || '')
         if (isIos) {
@@ -859,7 +854,7 @@ export default function DownloadPage() {
     const onKey = (e) => {
       const activeTag = document.activeElement?.tagName
       if (['INPUT', 'TEXTAREA', 'BUTTON', 'A'].includes(activeTag)) return
-      
+
       if (e.key === ' ' || e.key === 'Enter') {
         e.preventDefault()
         if (canDownload && !downloading && !downloaded) {
@@ -893,7 +888,7 @@ export default function DownloadPage() {
       isBurnClaimedRef.current = true
       announceLocalBurnClaim(normalizedCode)
     }
-    
+
     downloadSingleFile(normalizedCode, index, pw, claimantToken, undefined, sessionIdRef.current)
   }, [normalizedCode, claimantToken, meta?.burnAfterDownload])
 
@@ -1191,17 +1186,17 @@ export default function DownloadPage() {
               {downloaded ? 'Download Complete' : isUnavailable ? 'Transfer Unavailable' : 'Ready to download'}
             </h1>
             <p className="text-sm" style={{ color: 'var(--text-3)' }}>
-              {downloaded 
-                ? 'Your files have been downloaded successfully.' 
-                : meta?.senderDeviceName 
-                  ? `From ${meta.senderDeviceName}` 
+              {downloaded
+                ? 'Your files have been downloaded successfully.'
+                : meta?.senderDeviceName
+                  ? `From ${meta.senderDeviceName}`
                   : `Code: ${normalizedCode}`}
             </p>
           </motion.div>
 
           {/* Transfer Info Panel */}
           {meta && !needsPassword && !isTextShare && (
-            <motion.div 
+            <motion.div
               className="surface-card-flat p-4 grid grid-cols-2 sm:grid-cols-3 gap-3 mb-6"
               initial={{ opacity: 0, y: 5 }}
               animate={{ opacity: 1, y: 0 }}
@@ -1384,9 +1379,9 @@ export default function DownloadPage() {
                 {isUnavailable ? null : (needsPassword && !passwordVerified) ? null : (
                   <>
                     {/* Security Info Card */}
-                    <SecurityInfoCard 
-                      burnAfterDownload={meta?.burnAfterDownload} 
-                      passwordProtected={meta?.passwordProtected} 
+                    <SecurityInfoCard
+                      burnAfterDownload={meta?.burnAfterDownload}
+                      passwordProtected={meta?.passwordProtected}
                     />
 
                     {/* Download Button (with sticky mobile wrapper) */}
@@ -1398,7 +1393,7 @@ export default function DownloadPage() {
                           : (() => {
                               const fileName = meta?.files?.[0]?.name || 'File';
                               const fileSize = formatBytes(meta?.files?.[0]?.size || meta?.files?.[0]?.fileSize || meta?.totalSize || 0);
-                              const truncated = fileName.length > 35 
+                              const truncated = fileName.length > 35
                                 ? fileName.slice(0, 30) + '...' + (fileName.includes('.') ? fileName.split('.').pop() : '')
                                 : fileName;
                               return `Download ${truncated} (${fileSize})`;

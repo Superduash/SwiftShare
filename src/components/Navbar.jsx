@@ -87,8 +87,8 @@ function Navbar() {
             <Link to="/" className="flex items-center gap-2 group" aria-label="SwiftShare home" aria-current={isHome ? 'page' : undefined}>
               <div
                 className="w-8 h-8 rounded-xl flex items-center justify-center logo-icon"
-                style={{ 
-                  background: 'var(--accent)', 
+                style={{
+                  background: 'var(--accent)',
                   boxShadow: '0 2px 8px var(--accent-glow)',
                   transition: 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease'
                 }}

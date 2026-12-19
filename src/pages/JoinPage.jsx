@@ -33,7 +33,7 @@ export default function JoinPage() {
 
   useEffect(() => {
     if (codeString.length === 6) {
-      animate(scope.current, 
+      animate(scope.current,
         { scale: [1, 1.04, 1] },
         { duration: 0.3, ease: [0.34, 1.56, 0.64, 1] }
       )
@@ -388,7 +388,7 @@ export default function JoinPage() {
           {/* Section Divider */}
           <div className="flex items-center gap-3 my-8">
             <div className="h-px flex-1" style={{ background: 'var(--border)' }} />
-            <span className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--text-4)' }}>
+            <span className="text-xs font-medium" style={{ color: 'var(--text-4)' }}>
               Or receive from nearby Wi-Fi
             </span>
             <div className="h-px flex-1" style={{ background: 'var(--border)' }} />

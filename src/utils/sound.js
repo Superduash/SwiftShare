@@ -72,24 +72,24 @@ function playPremiumGlassChime() {
     // Quick pitch drop for soft pop effect
     popOsc.frequency.setValueAtTime(600, now)
     popOsc.frequency.exponentialRampToValueAtTime(100, now + 0.05)
-    
+
     popGain.gain.setValueAtTime(0, now)
     popGain.gain.linearRampToValueAtTime(0.12, now + 0.005)
     popGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.05)
-    
+
     popOsc.connect(popGain)
     popGain.connect(masterGain)
-    
+
     // 2. Glass pluck fundamental (warm, pleasant pitch ~Ab5 - 830.61Hz)
     const glassOsc = ctx.createOscillator()
     const glassGain = ctx.createGain()
     glassOsc.type = 'sine' // Sine for warmth and smoothness
     glassOsc.frequency.setValueAtTime(830.61, now + 0.02)
-    
+
     glassGain.gain.setValueAtTime(0, now + 0.02)
     glassGain.gain.linearRampToValueAtTime(0.15, now + 0.04)
     glassGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.4)
-    
+
     glassOsc.connect(glassGain)
     glassGain.connect(masterGain)
 
@@ -97,22 +97,22 @@ function playPremiumGlassChime() {
     const shimmerOsc = ctx.createOscillator()
     const shimmerGain = ctx.createGain()
     shimmerOsc.type = 'triangle' // Triangle for a slightly glassier tone without harshness
-    shimmerOsc.frequency.setValueAtTime(1244.51, now + 0.04) 
-    
+    shimmerOsc.frequency.setValueAtTime(1244.51, now + 0.04)
+
     shimmerGain.gain.setValueAtTime(0, now + 0.04)
     shimmerGain.gain.linearRampToValueAtTime(0.06, now + 0.06)
     shimmerGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.6)
-    
+
     shimmerOsc.connect(shimmerGain)
     shimmerGain.connect(masterGain)
 
     // Start & stop schedule
     popOsc.start(now)
     popOsc.stop(now + 0.06)
-    
+
     glassOsc.start(now + 0.02)
     glassOsc.stop(now + 0.45)
-    
+
     shimmerOsc.start(now + 0.04)
     shimmerOsc.stop(now + 0.65)
   }
@@ -152,13 +152,13 @@ function playTwoTone(firstFrequency, secondFrequency) {
 
     osc1.connect(gain1)
     gain1.connect(ctx.destination)
-    
+
     osc2.connect(gain2)
     gain2.connect(ctx.destination)
 
     osc1.start(now)
     osc1.stop(now + 0.15)
-    
+
     osc2.start(now + 0.08)
     osc2.stop(now + 0.28)
 

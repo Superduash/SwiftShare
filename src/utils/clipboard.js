@@ -1,9 +1,9 @@
 /**
  * clipboard.js — Cross-browser clipboard utilities
- * 
+ *
  * Implements:
- *  - Task 11.3: Clipboard API with execCommand fallback for Firefox < 126 / unsupported
- *  - Task 11.5: Web Share API feature detection with clipboard fallback
+ *  - Clipboard API with execCommand fallback for Firefox < 126 / unsupported
+ *  - Web Share API feature detection with clipboard fallback
  */
 
 /**

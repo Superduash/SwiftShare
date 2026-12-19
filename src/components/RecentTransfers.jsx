@@ -51,7 +51,7 @@ function sortRecentTransfers(list) {
 const TransferItem = memo(({ transfer, index, onRemove, onClick }) => {
   const s = STATUS_STYLES[transfer.status] || STATUS_STYLES.unknown
   const isQuiet = s.quiet
-  
+
   return (
     <motion.div
       role="button"
@@ -141,7 +141,7 @@ function RecentTransfers() {
     window.addEventListener('storage', handleStorageChange)
     // Also listen for custom event for same-tab updates
     window.addEventListener('swiftshare:transfers-cleared', handleStorageChange)
-    
+
     return () => {
       window.removeEventListener('storage', handleStorageChange)
       window.removeEventListener('swiftshare:transfers-cleared', handleStorageChange)
@@ -166,8 +166,6 @@ function RecentTransfers() {
     }, 10000)
     return () => clearInterval(timer)
   }, [])
-
-
 
   const INITIAL_SHOW = 5
   const [showAll, setShowAll] = useState(false)
@@ -251,7 +249,7 @@ function RecentTransfers() {
       >
         <div className="flex items-center gap-2 mb-3">
           <Clock size={14} style={{ color: 'var(--text-4)' }} />
-          <h3 className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-4)' }}>Recent</h3>
+          <h3 className="text-[13px] font-semibold" style={{ color: 'var(--text-4)' }}>Recent</h3>
         </div>
         <div
           className="surface-card-flat p-5 text-center"
@@ -283,7 +281,7 @@ function RecentTransfers() {
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
           <Clock size={14} style={{ color: 'var(--text-3)' }} />
-          <h3 className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-3)' }}>Recent</h3>
+          <h3 className="text-[13px] font-semibold" style={{ color: 'var(--text-3)' }}>Recent</h3>
         </div>
         {confirmClear ? (
           <div className="flex items-center gap-1.5 animate-fadeIn">

@@ -12,7 +12,6 @@ import { ConnectionHealthProvider } from './context/ConnectionHealthContext'
 import { getSettings } from './utils/storage'
 import { reportClientError } from './services/api'
 
-
 import ConnectionBanner from './components/ConnectionBanner'
 import Navbar from './components/Navbar'
 import AmbientBackground from './components/AmbientBackground'
@@ -31,7 +30,7 @@ class RouteErrorBoundary extends Component {
   }
   componentDidCatch(error, info) {
     console.error('[SwiftShare] Route failed to load:', error, info)
-    
+
     if (this.state.isChunkError) {
       const lastReload = sessionStorage.getItem('swiftshare_last_chunk_reload')
       const now = Date.now()
@@ -74,7 +73,6 @@ class RouteErrorBoundary extends Component {
     return this.props.children
   }
 }
-
 
 // Eager — critical path
 import HomePage from './pages/HomePage'
@@ -123,16 +121,22 @@ function RouteTracker() {
 }
 
 // ── Page transition wrapper ──────────────────
+// One quiet fade when moving between pages (opacity only: a transform here
+// would offset fixed-position modals inside pages). The first page of a
+// visit is not animated: it is already painted from prerendered HTML, and
+// fading it in again would flash. Reduced motion turns this off (MotionConfig).
+let hasRenderedFirstPage = false
+
 const pageVariants = {
-  initial: { opacity: 1 },
-  animate: {
-    opacity: 1,
-    transition: { duration: 0.16, ease: 'easeOut' }
-  },
+  initial: { opacity: 0 },
+  animate: { opacity: 1, transition: { duration: 0.18, ease: 'easeOut' } },
 }
 
 function PageWrapper({ children }) {
+  const [animateIn] = useState(() => hasRenderedFirstPage)
+
   useLayoutEffect(() => {
+    hasRenderedFirstPage = true
     window.scrollTo(0, 0)
     document.documentElement.scrollTop = 0
     document.body.scrollTop = 0
@@ -141,11 +145,8 @@ function PageWrapper({ children }) {
   return (
     <motion.div
       variants={pageVariants}
-      initial="initial"
+      initial={animateIn ? 'initial' : false}
       animate="animate"
-      style={{
-        willChange: 'opacity',
-      }}
     >
       {children}
     </motion.div>
@@ -185,7 +186,7 @@ function AnimatedRoutes() {
           <Route path="/s/:code" element={<LegacyShareRedirect />} />
           <Route path="/download/:code" element={<PageWrapper><DownloadPage /></PageWrapper>} />
           <Route path="/expired" element={<PageWrapper><ExpiredPage /></PageWrapper>} />
-          
+
           {/* Core info & legal pages */}
           <Route path="/security" element={<PageWrapper><SecurityPage /></PageWrapper>} />
           <Route path="/faq" element={<PageWrapper><FaqPage /></PageWrapper>} />
@@ -197,7 +198,7 @@ function AnimatedRoutes() {
           {/* Admin Panel */}
           <Route path="/admin" element={<PageWrapper><AdminLogin /></PageWrapper>} />
           <Route path="/admin/*" element={<PageWrapper><AdminDashboard /></PageWrapper>} />
-          
+
           {/* 404 Fallback */}
           <Route path="*" element={<PageWrapper><NotFoundPage /></PageWrapper>} />
         </Routes>

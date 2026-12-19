@@ -4,10 +4,10 @@ import { Copy, Check, Edit2, Save, X, Lock, Eye, EyeOff } from 'lucide-react'
 import toast from 'react-hot-toast'
 import Spinner from './Spinner'
 
-function SharedTextDisplay({ 
-  textContent, 
-  title, 
-  isPasswordProtected, 
+function SharedTextDisplay({
+  textContent,
+  title,
+  isPasswordProtected,
   isUnlocked,
   onUnlock,
   allowEdit = false,
@@ -146,15 +146,15 @@ function SharedTextDisplay({
           /* Password unlock form - NO REAL TEXT SHOWN */
           <form onSubmit={handleUnlockSubmit} className="space-y-4">
             {/* Locked placeholder - NO real text, just visual indicator */}
-            <div 
+            <div
               className="relative p-8 rounded-xl text-center flex flex-col items-center justify-center gap-4"
-              style={{ 
+              style={{
                 background: 'var(--bg-sunken)',
                 minHeight: '200px'
               }}
             >
               <div className="flex flex-col items-center gap-3">
-                <div 
+                <div
                   className="w-16 h-16 rounded-full flex items-center justify-center"
                   style={{ background: 'var(--warning-soft)' }}
                 >
@@ -202,7 +202,7 @@ function SharedTextDisplay({
                     onClick={() => setShowPassword(!showPassword)}
                     tabIndex={-1}
                   >
-                    {showPassword 
+                    {showPassword
                       ? <EyeOff size={16} style={{ color: 'var(--text-4)' }} />
                       : <Eye size={16} style={{ color: 'var(--text-4)' }} />
                     }
@@ -264,9 +264,9 @@ function SharedTextDisplay({
           </div>
         ) : (
           /* Display mode */
-          <div 
+          <div
             className="p-4 rounded-xl font-mono text-sm whitespace-pre-wrap break-words"
-            style={{ 
+            style={{
               background: 'var(--bg-sunken)',
               color: 'var(--text-2)',
               maxHeight: '400px',

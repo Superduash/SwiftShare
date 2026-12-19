@@ -18,8 +18,6 @@ function transferKey(code) {
   return normalized ? `${KEYS.TRANSFER_PREFIX}${normalized}` : ''
 }
 
-
-
 function isObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
 }
@@ -119,8 +117,6 @@ export function mergeTransferData(prevData, nextData) {
 
   merged.code = normalizeCode(nextSafe.code || prevSafe.code)
   merged.files = mergeFiles(prevSafe.files, nextSafe.files)
-
-
 
   const nextTotal = toPositiveNumber(nextSafe.totalSize)
   const prevTotal = toPositiveNumber(prevSafe.totalSize)
@@ -296,7 +292,7 @@ function invalidateRecentCache() {
 
 export function getRecentTransfers() {
   if (_recentCache) return _recentCache;
-  
+
   _recentCache = safeGet(KEYS.RECENT, []).map((entry) => {
     const normalizedCode = normalizeCode(entry?.code)
     const cachedTransfer = getCachedTransfer(normalizedCode)
@@ -319,7 +315,7 @@ export function getRecentTransfers() {
       filename: entry?.filename || mergedTransfer?.files?.[0]?.name || normalizedCode,
     }
   }).filter((entry) => Boolean(entry?.code));
-  
+
   return _recentCache;
 }
 
@@ -404,14 +400,14 @@ const DEFAULT_SETTINGS = {
 export function getSettings() {
   const stored = safeGet(KEYS.SETTINGS, {})
   const settings = { ...DEFAULT_SETTINGS, ...stored }
-  
+
   if (stored._userSetReducedMotion !== true) {
     const prefersReduced = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
     settings.reducedMotion = Boolean(prefersReduced)
   } else {
     settings.reducedMotion = Boolean(stored.reducedMotion)
   }
-  
+
   return settings
 }
 export function saveSettings(patch) {

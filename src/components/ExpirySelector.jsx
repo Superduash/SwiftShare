@@ -6,7 +6,7 @@ import { EXPIRY_OPTIONS as OPTIONS } from '../content/site'
 // Memoized option button to prevent re-renders
 const ExpiryOption = memo(({ opt, active, onChange }) => {
   const handleClick = useCallback(() => onChange(opt.value), [opt.value, onChange])
-  
+
   return (
     <button
       type="button"
@@ -30,7 +30,7 @@ ExpiryOption.displayName = 'ExpiryOption'
 function ExpirySelector({ value = 60, onChange }) {
   return (
     <div>
-      <label className="text-xs font-semibold uppercase tracking-wider mb-2 flex items-center gap-1.5" style={{ color: 'var(--text-3)' }}>
+      <label className="text-[13px] font-semibold mb-2 flex items-center gap-1.5" style={{ color: 'var(--text-3)' }}>
         <Clock size={12} />
         Auto-delete after
       </label>

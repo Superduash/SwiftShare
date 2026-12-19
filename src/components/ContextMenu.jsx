@@ -10,7 +10,7 @@ export default function ContextMenu({ open, x, y, items, onClose }) {
       if (ref.current && !ref.current.contains(e.target)) onClose()
     }
     const onKey = (e) => { if (e.key === 'Escape') onClose() }
-    
+
     // Use capture phase to ensure it runs before other click handlers
     window.addEventListener('mousedown', onClickOutside, true)
     window.addEventListener('keydown', onKey, true)
@@ -45,14 +45,14 @@ export default function ContextMenu({ open, x, y, items, onClose }) {
           ref={ref}
           role="menu"
           aria-label="File actions"
-          style={{ 
-            ...style, 
-            background: 'var(--surface)', 
-            border: '1px solid var(--border)', 
-            borderRadius: 12, 
-            padding: '4px', 
-            minWidth: 180, 
-            boxShadow: '0 8px 32px rgba(0,0,0,0.18)' 
+          style={{
+            ...style,
+            background: 'var(--surface)',
+            border: '1px solid var(--border)',
+            borderRadius: 12,
+            padding: '4px',
+            minWidth: 180,
+            boxShadow: '0 8px 32px rgba(0,0,0,0.18)'
           }}
           initial={{ opacity: 0, scale: 0.95, y: -4 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -76,10 +76,10 @@ export default function ContextMenu({ open, x, y, items, onClose }) {
                 }}
                 onMouseEnter={e => e.currentTarget.style.background = 'var(--hover)'}
                 onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
-                onClick={(e) => { 
+                onClick={(e) => {
                   e.stopPropagation()
-                  item.action() 
-                  onClose() 
+                  item.action()
+                  onClose()
                 }}
               >
                 {item.icon && <item.icon size={14} />}

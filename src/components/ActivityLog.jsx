@@ -43,7 +43,7 @@ function ActivityLog({ activity = [], isLoading = false }) {
       <div>
         <div className="flex items-center gap-2 mb-3">
           <History size={14} style={{ color: 'var(--text-3)' }} />
-          <h3 className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-3)' }}>Activity</h3>
+          <h3 className="text-[13px] font-semibold" style={{ color: 'var(--text-3)' }}>Activity</h3>
         </div>
         <div className="space-y-1.5">
           {[1, 2, 3].map(i => (
@@ -65,7 +65,7 @@ function ActivityLog({ activity = [], isLoading = false }) {
       <div>
         <div className="flex items-center gap-2 mb-3">
           <History size={14} style={{ color: 'var(--text-3)' }} />
-          <h3 className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-3)' }}>Activity</h3>
+          <h3 className="text-[13px] font-semibold" style={{ color: 'var(--text-3)' }}>Activity</h3>
         </div>
         <div className="surface-card-flat px-3 py-5 text-center">
           <div
@@ -108,7 +108,7 @@ function ActivityLog({ activity = [], isLoading = false }) {
     <div>
       <div className="flex items-center gap-2 mb-3">
         <History size={14} style={{ color: 'var(--text-3)' }} />
-        <h3 className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-3)' }}>Activity</h3>
+        <h3 className="text-[13px] font-semibold" style={{ color: 'var(--text-3)' }}>Activity</h3>
       </div>
 
       <div className="space-y-1.5">

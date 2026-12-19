@@ -9,7 +9,6 @@ const publicDir = path.resolve(__dirname, '../public');
 async function generateAssets() {
   console.log('[Assets] Generating brand assets...');
 
-
   // 2. Apple Touch Icon (180x180)
   const iconSvg = `
   <svg width="180" height="180" viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg">

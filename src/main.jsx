@@ -24,7 +24,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
   </ThemeProvider>
 )
 
-// ── PWA Install Prompt (Task 16.5) ────────────────────────────────────────────
+// ── PWA Install Prompt ────────────────────────────────────────────
 // Capture the beforeinstallprompt event and expose it globally so App.jsx or
 // any component can call window.__swiftshare_pwa_prompt.prompt() at the right moment.
 window.addEventListener('beforeinstallprompt', (e) => {

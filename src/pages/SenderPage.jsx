@@ -71,12 +71,12 @@ export default function SenderPage() {
 
   // Use router transfer state immediately when available so sender page renders with 0ms delay
   const initialCachedTransfer = navState || getCachedTransfer(normalizedCode)
-  
+
   // Extract ownership token from navigation state or cached transfer
-  const initialOwnershipToken = 
-    navState?.transfer?.ownershipToken || 
-    navState?.ownershipToken || 
-    initialCachedTransfer?.transfer?.ownershipToken || 
+  const initialOwnershipToken =
+    navState?.transfer?.ownershipToken ||
+    navState?.ownershipToken ||
+    initialCachedTransfer?.transfer?.ownershipToken ||
     initialCachedTransfer?.ownershipToken ||
     null
 
@@ -140,7 +140,7 @@ export default function SenderPage() {
       setNearbyVisible(meta.nearbyVisible)
     }
   }, [meta?.nearbyVisible])
-  
+
   // Instant local authorization: if we have navState, cached token, or cached sender record,
   // we are ALREADY authorized locally. Never block the UI or show a blocking spinner!
   const hasLocalAuth = Boolean(
@@ -158,10 +158,10 @@ export default function SenderPage() {
   // Verify ownership in background without blocking when local credentials exist
   useEffect(() => {
     if (!normalizedCode) return
-    
+
     // First, check if we even have a token
     const token = ownershipToken || meta?.transfer?.ownershipToken || meta?.ownershipToken
-    
+
     // Offline resilience: if offline, trust local auth with zero blocking
     if (typeof navigator !== 'undefined' && 'onLine' in navigator && !navigator.onLine) {
       if (hasLocalAuth || token) {
@@ -208,7 +208,7 @@ export default function SenderPage() {
         if (isSubscribed) setVerifyingAuth(false)
       })
 
-    return () => { 
+    return () => {
       isSubscribed = false
       clearTimeout(timer)
       abortController.abort()
@@ -230,8 +230,6 @@ export default function SenderPage() {
       }
     }
   }, [])
-
-
 
   const baseShareUrl = import.meta.env.VITE_SHARE_BASE_URL || (typeof window !== 'undefined' ? window.location.origin : '')
   const shareLink = `${baseShareUrl}/g/${normalizedCode}`
@@ -267,7 +265,7 @@ export default function SenderPage() {
 
     metaRef.current = merged
     setMeta(merged)
-    
+
     // Update ownership token if present in the incoming data
     const incomingToken = incoming?.transfer?.ownershipToken || incoming?.ownershipToken
     if (incomingToken) {
@@ -346,7 +344,7 @@ export default function SenderPage() {
         setLoading(true)
       }
       setError(null)
-      
+
       // Force React to paint the loading state before firing the request
       await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))
       const startTime = Date.now()
@@ -356,9 +354,9 @@ export default function SenderPage() {
         if (initialOwnershipToken) {
           requestConfig.headers = { 'X-Ownership-Token': initialOwnershipToken }
         }
-        
+
         const data = await getFileMetadata(normalizedCode, requestConfig)
-        
+
         // Guarantee Minimum Visible Duration (MVD) to prevent flashing
         const elapsed = Date.now() - startTime
         if (elapsed < 350) {
@@ -366,7 +364,7 @@ export default function SenderPage() {
         }
 
         if (!mountedRef.current) return
-        
+
         // CANCELLED: sender manually deleted before any claim.
         if (data.status === 'CANCELLED') {
           updateTransferStatus(normalizedCode, 'CANCELLED')
@@ -488,7 +486,7 @@ export default function SenderPage() {
     }
 
     connectRoom()
-    
+
     // Single source of truth: calculate from expiresAt every second
     const timerRef = { current: null }
     timerRef.current = setInterval(() => {
@@ -534,9 +532,9 @@ export default function SenderPage() {
     }
     const onDownComplete = () => {
       setDownloadProgress(100)
-      // FIX: Don't increment locally - backend sends correct count via stats-updated socket event
+      // Don't increment locally - backend sends correct count via stats-updated socket event
       // This prevents showing downloadCount + 1 temporarily due to race condition
-      
+
       if (metaRef.current?.burnAfterDownload) {
         patchCachedTransfer({ status: 'CLAIMED' })
         updateTransferStatus(normalizedCode, 'CLAIMED')
@@ -585,11 +583,11 @@ export default function SenderPage() {
         const expiryMs = new Date(expiresAt).getTime()
         const nowMs = serverTime || Date.now()
         const newSeconds = Math.max(0, Math.ceil((expiryMs - nowMs) / 1000))
-        
+
         // Update both totalSeconds AND secondsRemaining immediately
         setTotalSeconds(newSeconds)
         setSecondsRemaining(newSeconds)
-        
+
         // Update meta state with new expiresAt
         setMeta(prev => {
           if (!prev) return prev
@@ -602,10 +600,10 @@ export default function SenderPage() {
           saveCachedTransfer(normalizedCode, updated)
           return updated
         })
-        
+
         patchCachedTransfer({ expiresAt, secondsRemaining: newSeconds })
-        
-        // FIX: Toast removed - handleExtend already shows toast on API success
+
+        // Toast removed - handleExtend already shows toast on API success
       }
       requestActivityRefresh()
     }
@@ -618,7 +616,7 @@ export default function SenderPage() {
       const downloadCount = Number(payload.downloadCount || 0)
 
       setDownloadCount(downloadCount)
-      
+
       setMeta(prev => {
         if (!prev) return prev
         const updated = {
@@ -718,7 +716,7 @@ export default function SenderPage() {
 
     const pollInterval = setInterval(async () => {
       if (!mountedRef.current) return
-      
+
       try {
         const status = await getTransferStatus(normalizedCode)
         if (status && mountedRef.current) {
@@ -726,7 +724,7 @@ export default function SenderPage() {
           if (typeof status.downloadCount === 'number' || typeof status.viewCount === 'number') {
             const dl = typeof status.downloadCount === 'number' ? status.downloadCount : (metaRef.current?.downloadCount || 0);
             const vc = typeof status.viewCount === 'number' ? status.viewCount : (metaRef.current?.viewCount || 0);
-            
+
             setDownloadCount(dl)
             setMeta(prev => {
               if (!prev) return prev
@@ -740,7 +738,7 @@ export default function SenderPage() {
               return updated
             })
           }
-          
+
           // Sync status from polling
           const incomingStatus = status.status || 'ACTIVE'
           if (incomingStatus !== metaRef.current?.status) {
@@ -780,7 +778,7 @@ export default function SenderPage() {
               requestActivityRefresh()
             }
           }
-          
+
           // Sync timer using server time if available
           if (status.expiresAt && status.serverTime) {
             const expiryMs = new Date(status.expiresAt).getTime()
@@ -855,17 +853,17 @@ export default function SenderPage() {
     setShowExtendOptions(false)
     try {
       const result = await extendTransfer(normalizedCode, ownershipToken, extendMinutes)
-      
-      // FIX: Immediately update local state with the new expiresAt from API response
+
+      // Immediately update local state with the new expiresAt from API response
       if (result?.expiresAt) {
         const newExpiryMs = new Date(result.expiresAt).getTime()
         const nowMs = Date.now()
         const newSeconds = Math.max(0, Math.ceil((newExpiryMs - nowMs) / 1000))
-        
+
         // Update all timer-related state immediately
         setSecondsRemaining(newSeconds)
         setTotalSeconds(newSeconds)
-        
+
         // Update meta and metaRef with new expiresAt
         setMeta(prev => {
           if (!prev) return prev
@@ -878,10 +876,10 @@ export default function SenderPage() {
           saveCachedTransfer(normalizedCode, updated)
           return updated
         })
-        
+
         patchCachedTransfer({ expiresAt: result.expiresAt, secondsRemaining: newSeconds })
       }
-      
+
       setExtended(true)
       setConfirmExtend(false)
       toast.success(`Extended by ${extendMinutes} minutes`)
@@ -1046,13 +1044,13 @@ export default function SenderPage() {
       toast.error('QR code not found')
       return
     }
-    
+
     try {
       // Resolve CSS variables to actual colors
       const computedStyle = getComputedStyle(document.documentElement)
       const bgColor = computedStyle.getPropertyValue('--qr-bg').trim() || '#ffffff'
       const fgColor = computedStyle.getPropertyValue('--qr-fg').trim() || '#000000'
-      
+
       // Clone SVG and replace CSS vars with resolved values
       const clonedSvg = svg.cloneNode(true)
       clonedSvg.querySelectorAll('path').forEach(path => {
@@ -1065,50 +1063,50 @@ export default function SenderPage() {
         if (fill === 'var(--qr-fg)') rect.setAttribute('fill', fgColor)
         if (fill === 'var(--qr-bg)') rect.setAttribute('fill', bgColor)
       })
-      
+
       const canvas = document.createElement('canvas')
       const ctx = canvas.getContext('2d')
       if (!ctx) {
         toast.error('Canvas is not supported on this device')
         return
       }
-      
+
       // High resolution with proper padding
       const qrSize = 1024
       const padding = 80
       const totalSize = qrSize + (padding * 2)
-      
+
       canvas.width = totalSize
       canvas.height = totalSize
-      
+
       // Use resolved background color
       ctx.fillStyle = bgColor
       ctx.fillRect(0, 0, totalSize, totalSize)
-      
+
       // Serialize cloned SVG
       const svgData = new XMLSerializer().serializeToString(clonedSvg)
       const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' })
       const url = URL.createObjectURL(svgBlob)
-      
+
       const img = new Image()
-      
+
       img.onload = () => {
         try {
           // Draw QR centered with padding
           ctx.drawImage(img, padding, padding, qrSize, qrSize)
-          
+
           // Convert to PNG and download
           canvas.toBlob((blob) => {
             if (!blob) {
               toast.error('Failed to generate QR image')
               return
             }
-            
+
             const link = document.createElement('a')
             link.download = `swiftshare-qr-${normalizedCode}.png`
             link.href = URL.createObjectURL(blob)
             link.click()
-            
+
             // Delay revocation to ensure browser has time to start download
             setTimeout(() => {
               URL.revokeObjectURL(link.href)
@@ -1121,12 +1119,12 @@ export default function SenderPage() {
           toast.error('Failed to export QR code')
         }
       }
-      
+
       img.onerror = () => {
         URL.revokeObjectURL(url)
         toast.error('Failed to load QR code')
       }
-      
+
       img.src = url
     } catch (err) {
       toast.error('Failed to download QR code')
@@ -1260,7 +1258,7 @@ export default function SenderPage() {
               {cancelled ? 'Transfer Deleted' : 'Transfer Unavailable'}
             </h1>
             <p className="text-sm mb-6" style={{ color: 'var(--text-3)' }}>
-              {cancelled 
+              {cancelled
                 ? 'This transfer was removed by the sender.'
                 : 'This transfer is no longer available.'}
             </p>
@@ -1366,7 +1364,7 @@ export default function SenderPage() {
 
           <div className="flex flex-col lg:grid lg:grid-cols-5 lg:gap-10">
 
-            {/* ═══ PRIMARY SHARE PANEL (TOP ON MOBILE: order-1, RIGHT ON DESKTOP: lg:order-2 lg:col-span-2) ═══ */}
+            {/* PRIMARY SHARE PANEL (TOP ON MOBILE: order-1, RIGHT ON DESKTOP: lg:order-2 lg:col-span-2) */}
             <div className="order-1 lg:order-2 lg:col-span-2 mb-8 lg:mb-0">
               <div className="lg:sticky lg:top-20 space-y-5">
                 {/* QR Code and Code Box */}
@@ -1431,10 +1429,10 @@ export default function SenderPage() {
                 {/* Share options - only show if not expired */}
                 {!isExpired && (
                   <div className="surface-card p-4">
-                    <h3 className="text-xs font-semibold uppercase tracking-wider mb-3" style={{ color: 'var(--text-3)' }}>
+                    <h3 className="text-[13px] font-semibold mb-3" style={{ color: 'var(--text-3)' }}>
                       <Share2 size={12} className="inline mr-1" /> Share via
                     </h3>
-                  
+
                   {canWebShare({ url: shareLink }) ? (
                     <button className="btn-primary w-full gap-2" onClick={handleNativeShare}>
                       <Share2 size={16} /> Share via Apps
@@ -1577,7 +1575,7 @@ export default function SenderPage() {
               </div>
             </div>
 
-            {/* ═══ DETAILS & CONTENT PANEL (BOTTOM ON MOBILE: order-2, LEFT ON DESKTOP: lg:order-1 lg:col-span-3) ═══ */}
+            {/* DETAILS & CONTENT PANEL (BOTTOM ON MOBILE: order-2, LEFT ON DESKTOP: lg:order-1 lg:col-span-3) */}
             <div className="order-2 lg:order-1 lg:col-span-3 space-y-5">
               {/* Transfer Summary */}
               {!cancelled && !isExpired && meta && (
@@ -1588,7 +1586,7 @@ export default function SenderPage() {
               {isTextShare ? (
                 /* Show text content inline */
                 <motion.div initial={{ y: 6 }} animate={{ y: 0 }}>
-                  <h2 className="text-xs font-semibold uppercase tracking-wider mb-3" style={{ color: 'var(--text-3)' }}>
+                  <h2 className="text-[13px] font-semibold mb-3" style={{ color: 'var(--text-3)' }}>
                     Shared Text
                   </h2>
                   {textLoading ? (
@@ -1610,7 +1608,7 @@ export default function SenderPage() {
               ) : (
                 /* Show files as cards */
                 <motion.div initial={{ y: 6 }} animate={{ y: 0 }}>
-                  <h2 className="text-xs font-semibold uppercase tracking-wider mb-3" style={{ color: 'var(--text-3)' }}>
+                  <h2 className="text-[13px] font-semibold mb-3" style={{ color: 'var(--text-3)' }}>
                     {isExpired ? 'Files Expired' : `Shared Files (${meta?.files?.length || 0})`}
                   </h2>
                   <motion.div variants={listVariants} initial="hidden" animate="visible" className="space-y-2">

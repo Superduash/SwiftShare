@@ -20,7 +20,7 @@ export default function ContentPageLayout({
     <div className="min-h-screen flex flex-col" style={{ background: 'var(--bg)' }}>
       <main className="app-main-offset flex-1">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
-          
+
           {/* Breadcrumb / Back Link */}
           <div className="mb-6">
             <Link

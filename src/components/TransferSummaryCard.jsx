@@ -35,8 +35,8 @@ export default function TransferSummaryCard({ meta, url, onCopy }) {
             {fileCount} {fileCount === 1 ? 'item' : 'items'} · {formatBytes(meta.totalSize || 0)}
           </p>
         </div>
-        <div 
-          className="w-10 h-10 rounded-full flex items-center justify-center" 
+        <div
+          className="w-10 h-10 rounded-full flex items-center justify-center"
           style={{ background: isExpired ? 'var(--danger-soft)' : 'var(--success-soft)' }}
         >
           {isExpired ? <Clock size={20} style={{ color: 'var(--danger)' }} /> : <CheckCircle2 size={20} style={{ color: 'var(--success)' }} />}
@@ -53,7 +53,7 @@ export default function TransferSummaryCard({ meta, url, onCopy }) {
             {isExpired ? 'Expired' : (!meta.status || meta.status === 'ACTIVE' ? 'Available' : meta.status)}
           </span>
         </div>
-        
+
         <div className="p-3 rounded-xl" style={{ background: 'var(--bg-sunken)' }}>
           <div className="flex items-center gap-1.5 mb-1">
             <Shield size={12} style={{ color: 'var(--text-4)' }} />
@@ -102,7 +102,7 @@ export default function TransferSummaryCard({ meta, url, onCopy }) {
       )}
 
       <div className="relative group">
-        <div 
+        <div
           className={`w-full flex items-center gap-3 p-3 rounded-xl border transition-all ${isExpired ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
           style={{ borderColor: 'var(--border)', background: 'var(--bg)' }}
           onClick={() => {

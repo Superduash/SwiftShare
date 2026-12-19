@@ -191,18 +191,6 @@ function appendClaimantTokenQuery(url, claimantToken) {
   return `${url}${separator}claimantToken=${encodeURIComponent(claimantToken)}`
 }
 
-function toDataUrl(base64OrDataUrl, mimeType = 'image/png') {
-  if (typeof base64OrDataUrl !== 'string' || !base64OrDataUrl) {
-    return ''
-  }
-
-  if (base64OrDataUrl.startsWith('data:')) {
-    return base64OrDataUrl
-  }
-
-  return `data:${mimeType};base64,${base64OrDataUrl}`
-}
-
 // ── Health ──────────────────────────────────
 export async function pingServer() {
   const start = Date.now()
@@ -352,11 +340,11 @@ function attemptUpload(formData, { onProgress, signal, attemptNumber = 1, totalS
 
     xhr.addEventListener('error', (e) => {
       clearWatchdog()
-      
+
       // Detect Chrome's ERR_UPLOAD_FILE_CHANGED
       // This happens when Android file handles become invalid (file touched by Gallery/Photos/MediaStore)
       const err = new Error('Network error during upload')
-      
+
       // Chrome doesn't expose the exact error code, but we can infer ERR_UPLOAD_FILE_CHANGED
       // from the context: if XHR fails immediately without any bytes sent and status = 0,
       // it's likely a file handle issue on Android
@@ -373,7 +361,7 @@ function attemptUpload(formData, { onProgress, signal, attemptNumber = 1, totalS
       } else {
         err.code = 'ERR_NETWORK'
       }
-      
+
       reject(err)
     })
 
@@ -403,17 +391,17 @@ function attemptUpload(formData, { onProgress, signal, attemptNumber = 1, totalS
 function isTransientUploadError(err) {
   if (!err) return false
   const code = String(err.code || '').toUpperCase()
-  
+
   // NEVER retry file access errors - file is gone/changed, retrying won't help
   if (code === 'ERR_UPLOAD_FILE_CHANGED') return false
 
   // NEVER retry WAF/proxy blocks - the file content itself triggered the block,
   // retrying will always produce the same 403 and loop forever.
   if (code === 'ERR_WAF_BLOCKED') return false
-  
+
   // Retry network issues and stalls
   if (code === 'ERR_NETWORK' || code === 'ERR_STALLED') return true
-  
+
   // 5xx from server: also retryable. 4xx (validation) is not.
   const status = Number(err?.response?.status || 0)
   return status >= 500 && status < 600
@@ -606,8 +594,8 @@ export async function uploadFiles(formData, opts = {}) {
 
   while (attempt <= RETRY_LIMIT) {
     try {
-      return await attemptUpload(formData, { 
-        onProgress, 
+      return await attemptUpload(formData, {
+        onProgress,
         signal,
         attemptNumber: attempt + 1,
         totalSize,
@@ -616,38 +604,38 @@ export async function uploadFiles(formData, opts = {}) {
       })
     } catch (err) {
       lastErr = err
-      
+
       // User-initiated abort: don't retry.
       if (String(err?.code || '').toUpperCase() === 'ERR_CANCELED' && signal?.aborted) {
         throw err
       }
-      
+
       // Check if error is retryable
       if (!isTransientUploadError(err) || attempt >= RETRY_LIMIT) {
         throw err
       }
-      
+
       attempt += 1
-      
+
       // Cap retry delay at MAX_RETRY_DELAY_MS to prevent excessive waiting
       const uncappedDelay = 2000 * attempt
       const delay = Math.min(uncappedDelay, MAX_RETRY_DELAY_MS)
-      
+
       if (typeof onProgress === 'function') {
         onProgress({ retrying: true, attempt, maxAttempts: RETRY_LIMIT, delay })
       }
-      
+
       // If the device is offline, don't freeze the app:
       // Give a brief grace window (max 3.5s) for quick network blips. If still offline, fail fast to unblock UI.
       if (typeof navigator !== 'undefined' && 'onLine' in navigator && !navigator.onLine) {
         await new Promise((resolve) => {
           if (navigator.onLine) return resolve()
-          
-          const onOnline = () => { 
+
+          const onOnline = () => {
             window.removeEventListener('online', onOnline)
-            resolve() 
+            resolve()
           }
-          
+
           window.addEventListener('online', onOnline, { once: true })
           setTimeout(() => {
             window.removeEventListener('online', onOnline)
@@ -661,7 +649,7 @@ export async function uploadFiles(formData, opts = {}) {
           throw offlineErr
         }
       }
-      
+
       await new Promise((r) => setTimeout(r, delay))
     }
   }
@@ -850,7 +838,7 @@ export function reportClientError(error, info) {
     componentStack: info?.componentStack || null,
     url: typeof window !== 'undefined' ? window.location.href : '',
   }
-  
+
   const url = `${baseURL}/api/client-error`
   if (typeof fetch === 'function') {
     try {
@@ -865,6 +853,6 @@ export function reportClientError(error, info) {
       // fallback to axios post
     }
   }
-  
+
   API.post('/api/client-error', payload).catch(() => {})
 }

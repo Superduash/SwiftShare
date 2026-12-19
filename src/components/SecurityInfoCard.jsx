@@ -7,7 +7,7 @@ export default function SecurityInfoCard({ burnAfterDownload, passwordProtected 
 
   return (
     <div className="surface-card p-4 mb-6">
-      <button 
+      <button
         className="w-full flex items-center justify-between text-left group"
         onClick={() => setExpanded(!expanded)}
         aria-expanded={expanded}
@@ -18,9 +18,9 @@ export default function SecurityInfoCard({ burnAfterDownload, passwordProtected 
             Security info
           </span>
         </div>
-        <ChevronDown 
-          size={16} 
-          style={{ color: 'var(--text-4)' }} 
+        <ChevronDown
+          size={16}
+          style={{ color: 'var(--text-4)' }}
           className={`transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`}
         />
       </button>
@@ -50,7 +50,7 @@ export default function SecurityInfoCard({ burnAfterDownload, passwordProtected 
               <div className="flex items-start gap-2.5">
                 <Lock size={14} className="mt-0.5 shrink-0" style={{ color: 'var(--text-3)' }} />
                 <p className="text-xs" style={{ color: 'var(--text-2)' }}>
-                  {passwordProtected 
+                  {passwordProtected
                     ? 'This transfer is protected by a custom password.'
                     : 'Encrypted in transit over HTTPS (TLS 1.3).'}
                 </p>
