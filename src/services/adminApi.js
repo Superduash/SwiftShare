@@ -201,8 +201,8 @@ export async function fetchSystemHealth() {
   return res.data
 }
 
-export async function fetchAuditLogs() {
-  const res = await adminClient.get('/audit')
+export async function fetchAuditLogs(action = '') {
+  const res = await adminClient.get('/audit', { params: action ? { action } : {} })
   return res.data
 }
 
