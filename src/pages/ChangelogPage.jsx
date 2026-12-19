@@ -19,6 +19,56 @@ export default function ChangelogPage() {
         />
 
         <div className="space-y-12">
+          {/* Release: v0.8.6 */}
+          <section className="relative pl-7 sm:pl-9">
+            <div
+              className="absolute left-0 top-1.5 w-4 h-4 rounded-full border-2 flex items-center justify-center shadow-sm"
+              style={{ background: 'var(--bg)', borderColor: 'var(--accent)' }}
+            >
+              <div className="w-2 h-2 rounded-full" style={{ background: 'var(--accent)' }} />
+            </div>
+
+            <div className="mb-4">
+              <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                <span className="font-mono font-bold text-lg sm:text-xl" style={{ color: 'var(--text)' }}>
+                  v0.8.6
+                </span>
+                <span
+                  className="text-xs font-semibold px-2.5 py-0.5 rounded-full"
+                  style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}
+                >
+                  Latest release
+                </span>
+                <span className="text-xs" style={{ color: 'var(--text-3)' }}>
+                  December 19, 2026
+                </span>
+              </div>
+              <h2 className="text-base sm:text-lg font-bold" style={{ color: 'var(--text)' }}>
+                Shared links load properly again, plus a faster admin panel
+              </h2>
+            </div>
+
+            <div className="p-4 sm:p-5 rounded-xl border space-y-2.5" style={{ background: 'var(--bg-elevated)', borderColor: 'var(--border)' }}>
+              <ul className="space-y-2 text-xs sm:text-sm list-disc pl-4" style={{ color: 'var(--text-2)' }}>
+                <li>
+                  <strong>Share links:</strong> Download, sender and admin links answered with a "page not found" status before the app took over. They now load directly, and link previews no longer say "Page not found".
+                </li>
+                <li>
+                  <strong>Old links:</strong> Retired pages such as /online-clipboard and /how-it-works now forward to the home page instead of showing an error.
+                </li>
+                <li>
+                  <strong>Home page:</strong> Brought back the online clipboard heading, the "What is SwiftShare?" section and the FAQ.
+                </li>
+                <li>
+                  <strong>Admin:</strong> Stays signed in on your browser, opens faster, CSV export works again, and new 2FA backup codes are one click away.
+                </li>
+                <li>
+                  <strong>Updates:</strong> After a new release, the app reloads itself once instead of stopping at an "Update ready" screen.
+                </li>
+              </ul>
+            </div>
+          </section>
+
           {/* Release: v0.8.5 */}
           <section className="relative pl-7 sm:pl-9">
             <div
@@ -32,12 +82,6 @@ export default function ChangelogPage() {
               <div className="flex flex-wrap items-center gap-2 mb-1.5">
                 <span className="font-mono font-bold text-lg sm:text-xl" style={{ color: 'var(--text)' }}>
                   v0.8.5
-                </span>
-                <span
-                  className="text-xs font-semibold px-2.5 py-0.5 rounded-full"
-                  style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}
-                >
-                  Latest release
                 </span>
                 <span className="text-xs" style={{ color: 'var(--text-3)' }}>
                   December 11, 2026

@@ -7,7 +7,7 @@ export const SITE = {
   url: 'https://swiftsharegg.vercel.app',
   repo: 'https://github.com/Superduash/SwiftShare',
   // Short description used in titles, manifest and structured data.
-  summary: 'Send files and text to any device with a 6-digit code. No account, no app.',
+  summary: 'Free online clipboard: copy text and send files between any devices with a 6-digit code. No sign-up, no app.',
   locale: 'en',
 }
 

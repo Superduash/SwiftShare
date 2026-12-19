@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { Search, Download, Trash2, X, AlertTriangle, ChevronLeft, ChevronRight, Shield, Flame, Layers } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { fetchTransfers, fetchTransferDetails, expireTransfer, fetchBreakdowns, getExportUrl } from '../../services/adminApi'
+import { fetchTransfers, fetchTransferDetails, expireTransfer, fetchBreakdowns, downloadExport } from '../../services/adminApi'
 import Bars from './charts/Bars'
 
 function formatBytes(bytes = 0) {
@@ -32,6 +32,7 @@ export default function TransfersPanel({ range = '7d' }) {
   const [expireModalCode, setExpireModalCode] = useState(null)
   const [expireConfirmText, setExpireConfirmText] = useState('')
   const [expiring, setExpiring] = useState(false)
+  const [exporting, setExporting] = useState(false)
 
   // Breakdowns
   const [breakdowns, setBreakdowns] = useState(null)
@@ -212,14 +213,23 @@ export default function TransfersPanel({ range = '7d' }) {
           </select>
 
           {/* CSV Export Button */}
-          <a
-            href={getExportUrl('transfers', range)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="px-3 py-1.5 rounded-xl bg-[var(--surface)] hover:bg-[var(--surface-hover)] border border-[var(--border)] text-xs text-[var(--text-2)] flex items-center gap-1.5 font-medium transition-colors"
+          <button
+            type="button"
+            disabled={exporting}
+            onClick={async () => {
+              setExporting(true)
+              try {
+                await downloadExport('transfers', range)
+              } catch {
+                toast.error('CSV export failed')
+              } finally {
+                setExporting(false)
+              }
+            }}
+            className="px-3 py-1.5 disabled:opacity-60 rounded-xl bg-[var(--surface)] hover:bg-[var(--surface-hover)] border border-[var(--border)] text-xs text-[var(--text-2)] flex items-center gap-1.5 font-medium transition-colors"
           >
-            <Download className="w-3.5 h-3.5" /> CSV
-          </a>
+            <Download className="w-3.5 h-3.5" /> {exporting ? 'Exporting' : 'CSV'}
+          </button>
         </div>
       </div>
 

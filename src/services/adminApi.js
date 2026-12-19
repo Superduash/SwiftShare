@@ -4,14 +4,44 @@ import { resolveBackendUrl } from '../config/env'
 
 const API_BASE = resolveBackendUrl()
 
+const TOKEN_KEY = 'swiftshare_admin_token'
+
+// The admin stays signed in on this browser (localStorage) until the session
+// expires on the server or they sign out.
+export function getAdminToken() {
+  try {
+    return localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY) || ''
+  } catch {
+    return ''
+  }
+}
+
+export function setAdminToken(token) {
+  try {
+    localStorage.setItem(TOKEN_KEY, token)
+    sessionStorage.removeItem(TOKEN_KEY)
+  } catch {
+    // storage blocked: the session lasts for this page only
+  }
+}
+
+export function clearAdminToken() {
+  try {
+    localStorage.removeItem(TOKEN_KEY)
+    sessionStorage.removeItem(TOKEN_KEY)
+  } catch {
+    // ignore
+  }
+}
+
+// 60s covers a Render free-tier cold start (the server sleeps when idle).
 const adminClient = axios.create({
   baseURL: `${API_BASE}/api/admin`,
-  timeout: 15000,
+  timeout: 60000,
 })
 
-// Attach Bearer token from sessionStorage or localStorage
 adminClient.interceptors.request.use((config) => {
-  const token = sessionStorage.getItem('swiftshare_admin_token') || localStorage.getItem('swiftshare_admin_token')
+  const token = getAdminToken()
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
   }
@@ -24,8 +54,7 @@ adminClient.interceptors.response.use(
   (error) => {
     const reqUrl = String(error.config?.url || '')
     if (error.response?.status === 401 && !reqUrl.includes('/login')) {
-      sessionStorage.removeItem('swiftshare_admin_token')
-      localStorage.removeItem('swiftshare_admin_token')
+      clearAdminToken()
       window.dispatchEvent(new CustomEvent('swiftshare:admin-unauthorized'))
     }
     return Promise.reject(error)
@@ -39,7 +68,7 @@ export async function adminLogin(username, password, totpCode = '') {
   }
   const res = await adminClient.post('/login', payload)
   if (res.data?.token) {
-    sessionStorage.setItem('swiftshare_admin_token', res.data.token)
+    setAdminToken(res.data.token)
   }
   return res.data
 }
@@ -69,8 +98,11 @@ export async function regenerateBackupCodes(payload = {}) {
   return res.data
 }
 
+// Also renews the session: the server sends a fresh token when the current
+// one is getting old, so an admin who keeps using the panel never gets logged out.
 export async function checkAdminSession() {
   const res = await adminClient.get('/session')
+  if (res.data?.token) setAdminToken(res.data.token)
   return res.data
 }
 
@@ -78,8 +110,7 @@ export async function adminLogout() {
   try {
     await adminClient.post('/logout')
   } finally {
-    sessionStorage.removeItem('swiftshare_admin_token')
-    localStorage.removeItem('swiftshare_admin_token')
+    clearAdminToken()
   }
 }
 
@@ -87,8 +118,7 @@ export async function adminLogoutAll() {
   try {
     await adminClient.post('/logout-all')
   } finally {
-    sessionStorage.removeItem('swiftshare_admin_token')
-    localStorage.removeItem('swiftshare_admin_token')
+    clearAdminToken()
   }
 }
 
@@ -176,7 +206,22 @@ export async function fetchAuditLogs() {
   return res.data
 }
 
-export function getExportUrl(type = 'summary', range = '7d') {
-  const token = sessionStorage.getItem('swiftshare_admin_token') || localStorage.getItem('swiftshare_admin_token')
-  return `${API_BASE}/api/admin/export?type=${type}&range=${range}&token=${token}`
+// Downloads a CSV with the Authorization header (the token never goes in a URL).
+export async function downloadExport(type = 'summary', range = '7d') {
+  const res = await adminClient.get('/export', {
+    params: { type, range },
+    responseType: 'blob',
+    timeout: 120000,
+  })
+  const disposition = String(res.headers?.['content-disposition'] || '')
+  const match = /filename="?([^"]+)"?/i.exec(disposition)
+  const filename = match ? match[1] : `swiftshare-${type}-${range}.csv`
+  const url = URL.createObjectURL(res.data)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
 }

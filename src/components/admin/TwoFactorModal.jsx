@@ -339,20 +339,23 @@ export default function TwoFactorModal({ isOpen, onClose, onStatusChange }) {
               </div>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-[var(--surface)] border border-[var(--border)] flex items-center justify-between gap-2 text-xs">
-              <span className="text-[var(--text-2)]">Backup Recovery Codes:</span>
-              <div className="flex items-center gap-2">
-                <span className="font-mono font-bold px-2 py-0.5 rounded-lg bg-[var(--surface-card)] border border-[var(--border)] text-[var(--text)]">
-                  {status.backupCodesRemaining} available
+            <div className="p-4 rounded-2xl bg-[var(--surface)] border border-[var(--border)] flex flex-col gap-3 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[var(--text-2)] font-semibold">Backup codes</span>
+                <span className={`font-mono font-bold px-2 py-0.5 rounded-lg border ${status.backupCodesRemaining <= 2 ? 'border-[var(--danger)]/40 text-[var(--danger)]' : 'border-[var(--border)] text-[var(--text)]'} bg-[var(--surface-card)]`}>
+                  {status.backupCodesRemaining} of 8 left
                 </span>
-                <button
-                  type="button"
-                  onClick={() => setShowRegenConfirm(true)}
-                  className="px-2.5 py-1 rounded-lg bg-[var(--accent-soft)] text-[var(--accent)] hover:opacity-90 font-semibold transition-opacity cursor-pointer"
-                >
-                  Regenerate
-                </button>
               </div>
+              {status.backupCodesRemaining <= 2 && (
+                <p className="text-[var(--danger)]">Running low. Get new codes so you can still sign in without your phone.</p>
+              )}
+              <button
+                type="button"
+                onClick={() => setShowRegenConfirm(true)}
+                className="w-full py-2.5 px-4 rounded-xl bg-[var(--accent)] text-[var(--accent-contrast)] font-semibold hover:opacity-90 transition-opacity cursor-pointer flex items-center justify-center gap-1.5"
+              >
+                <RefreshCw className="w-3.5 h-3.5" /> Get new backup codes
+              </button>
             </div>
 
             <div className="pt-2 flex flex-col sm:flex-row gap-2.5">

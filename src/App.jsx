@@ -38,6 +38,7 @@ class RouteErrorBoundary extends Component {
       // Auto reload ONCE when a chunk error occurs. Guard against infinite loop.
       if (!lastReload || now - parseInt(lastReload, 10) > 15000) {
         sessionStorage.setItem('swiftshare_last_chunk_reload', String(now))
+        window.location.reload()
         return
       } else {
         // Mark as already auto-reloaded in this error cycle so fallback UI knows

@@ -2,8 +2,7 @@ import React, { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Shield, Lock, User, Eye, EyeOff, AlertCircle, Zap, KeyRound, ArrowLeft } from 'lucide-react'
-import toast from 'react-hot-toast'
-import { adminLogin } from '../../services/adminApi'
+import { adminLogin, getAdminToken, checkAdminSession, clearAdminToken } from '../../services/adminApi'
 
 export default function AdminLogin() {
   const [username, setUsername] = useState('')
@@ -22,13 +21,33 @@ export default function AdminLogin() {
   const navigate = useNavigate()
   const inFlightRef = useRef(false)
 
+  const [checkingSession, setCheckingSession] = useState(() => Boolean(getAdminToken()))
+  const [slow, setSlow] = useState(false)
+
+  // Already signed in on this browser: confirm the session is still valid
+  // before skipping the form, so a dead token can't cause a redirect loop.
   useEffect(() => {
-    // Check if already logged in
-    const token = sessionStorage.getItem('swiftshare_admin_token') || localStorage.getItem('swiftshare_admin_token')
-    if (token) {
-      navigate('/admin/dashboard', { replace: true })
-    }
+    if (!getAdminToken()) return undefined
+    let cancelled = false
+    checkAdminSession()
+      .then(() => { if (!cancelled) navigate('/admin/dashboard', { replace: true }) })
+      .catch(() => {
+        if (cancelled) return
+        clearAdminToken()
+        setCheckingSession(false)
+      })
+    return () => { cancelled = true }
   }, [navigate])
+
+  // The backend sleeps when idle (Render free tier); say so instead of looking stuck.
+  useEffect(() => {
+    if (!loading && !checkingSession) {
+      setSlow(false)
+      return undefined
+    }
+    const t = setTimeout(() => setSlow(true), 4000)
+    return () => clearTimeout(t)
+  }, [loading, checkingSession])
 
   // Focus 2FA input when 2FA mode is activated
   useEffect(() => {
@@ -66,7 +85,6 @@ export default function AdminLogin() {
         return
       }
 
-      toast.success('Admin authenticated successfully')
       navigate('/admin/dashboard', { replace: true })
     } catch (err) {
       const status = err.response?.status
@@ -77,7 +95,7 @@ export default function AdminLogin() {
         setRetryAfter(retry || 60)
         setError(`Too many failed attempts. Locked for ${retry || 60} seconds.`)
       } else {
-        setError(msg)
+        setError(err.response ? msg : 'Could not reach the server. Check your connection and try again.')
       }
     } finally {
       inFlightRef.current = false
@@ -114,6 +132,15 @@ export default function AdminLogin() {
     } else {
       setTotpCode(val.toUpperCase())
     }
+  }
+
+  if (checkingSession) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center gap-3 bg-[var(--bg)] text-[var(--text-3)] text-sm">
+        <div className="w-7 h-7 rounded-full border-2 border-[var(--accent)] border-t-transparent animate-spin" aria-hidden="true" />
+        <span>{slow ? 'Waking up the server. This can take up to a minute.' : 'Opening the admin panel...'}</span>
+      </div>
+    )
   }
 
   return (
@@ -238,7 +265,7 @@ export default function AdminLogin() {
                 disabled={loading || retryAfter > 0}
                 className="w-full mt-2 py-2.5 bg-[var(--accent)] hover:opacity-90 active:scale-[0.98] text-[var(--accent-contrast)] font-semibold text-sm rounded-xl transition-all disabled:opacity-50 shadow-lg shadow-[var(--accent)]/20 cursor-pointer"
               >
-                {loading ? 'Authenticating...' : retryAfter > 0 ? `Locked (${retryAfter}s)` : 'Sign In'}
+                {loading ? (slow ? 'Waking up the server...' : 'Signing in...') : retryAfter > 0 ? `Locked (${retryAfter}s)` : 'Sign In'}
               </button>
             </motion.form>
           ) : (
@@ -289,7 +316,7 @@ export default function AdminLogin() {
                 disabled={loading || retryAfter > 0 || !totpCode.trim()}
                 className="w-full mt-2 py-2.5 bg-[var(--accent)] hover:opacity-90 active:scale-[0.98] text-[var(--accent-contrast)] font-semibold text-sm rounded-xl transition-all disabled:opacity-50 shadow-lg shadow-[var(--accent)]/20 cursor-pointer"
               >
-                {loading ? 'Verifying 2FA...' : 'Verify & Continue'}
+                {loading ? (slow ? 'Waking up the server...' : 'Verifying...') : 'Verify & Continue'}
               </button>
 
               <button

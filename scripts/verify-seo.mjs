@@ -70,6 +70,19 @@ if (fs.existsSync(vercelPath)) {
   } else {
     console.log('✓ vercel.json rewrites match pages.js')
   }
+  // With cleanUrls, a rewrite to /index.html falls through to 404.html.
+  if ((vercelCfg.rewrites || []).some((r) => r.destination === '/index.html')) {
+    errors.push('vercel.json must not rewrite to /index.html (cleanUrls turns it into a 404)')
+  }
+  // Retired pages that Google indexed must keep forwarding to the home page.
+  const legacy = ['/online-clipboard', '/how-it-works', '/airdrop-alternative', '/guides/:slug*']
+  const redirectSources = new Set((vercelCfg.redirects || []).filter((r) => r.permanent).map((r) => r.source))
+  const missing = legacy.filter((src) => !redirectSources.has(src))
+  if (missing.length) {
+    errors.push(`vercel.json is missing permanent redirects for: ${missing.join(', ')}`)
+  } else {
+    console.log('✓ legacy URLs redirect permanently')
+  }
 }
 
 // 4. Verify dist/*.html static shells
@@ -159,6 +172,18 @@ for (const page of PAGES) {
   }
 
   console.log(`✓ dist/${fileName} verified (prerendered <h1>, JSON-LD, OG image, canonical)`)
+}
+
+// 4b. Verify app.html (SPA shell for app routes)
+const appShellPath = path.resolve(distDir, 'app.html')
+if (!fs.existsSync(appShellPath)) {
+  errors.push('dist/app.html was not generated')
+} else {
+  const appHtml = fs.readFileSync(appShellPath, 'utf-8')
+  if (!appHtml.includes('noindex')) errors.push('dist/app.html is missing noindex')
+  if (appHtml.includes('rel="canonical"')) errors.push('dist/app.html must not have a canonical link')
+  if (!appHtml.includes('/assets/index-')) errors.push('dist/app.html does not load the app bundle')
+  console.log('✓ dist/app.html verified (noindex SPA shell)')
 }
 
 // 5. Verify 404.html

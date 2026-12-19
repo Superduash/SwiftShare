@@ -1,16 +1,25 @@
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { LayoutDashboard, TrendingUp, ArrowLeftRight, Radio, Server, Shield, LogOut, RefreshCw, Sparkles, ChevronDown, ShieldAlert, Zap, Palette, Check } from 'lucide-react'
 import toast from 'react-hot-toast'
 
 import OverviewPanel from '../../components/admin/OverviewPanel'
-import TrafficPanel from '../../components/admin/TrafficPanel'
-import TransfersPanel from '../../components/admin/TransfersPanel'
-import LivePanel from '../../components/admin/LivePanel'
-import SystemPanel from '../../components/admin/SystemPanel'
-import AuditPanel from '../../components/admin/AuditPanel'
-import ShareSnapshotModal from '../../components/admin/ShareSnapshotModal'
-import TwoFactorModal from '../../components/admin/TwoFactorModal'
+// Other tabs load their code only when opened.
+const TrafficPanel = lazy(() => import('../../components/admin/TrafficPanel'))
+const TransfersPanel = lazy(() => import('../../components/admin/TransfersPanel'))
+const LivePanel = lazy(() => import('../../components/admin/LivePanel'))
+const SystemPanel = lazy(() => import('../../components/admin/SystemPanel'))
+const AuditPanel = lazy(() => import('../../components/admin/AuditPanel'))
+const ShareSnapshotModal = lazy(() => import('../../components/admin/ShareSnapshotModal'))
+const TwoFactorModal = lazy(() => import('../../components/admin/TwoFactorModal'))
+
+function PanelFallback() {
+  return (
+    <div className="flex items-center justify-center py-24">
+      <div className="w-6 h-6 rounded-full border-2 border-[var(--accent)] border-t-transparent animate-spin" aria-label="Loading" />
+    </div>
+  )
+}
 import { checkAdminSession, adminLogout, adminLogoutAll, fetchOverview, fetch2FAStatus } from '../../services/adminApi'
 import { useTheme } from '../../context/ThemeContext'
 
@@ -54,9 +63,12 @@ export default function AdminDashboard() {
       .then((data) => {
         setAdminUser(data.username || 'Admin')
       })
-      .catch(() => {
-        toast.error('Session expired. Please sign in.')
-        navigate('/admin', { replace: true })
+      .catch((err) => {
+        // 401 is handled by the adminApi interceptor (signs out). A network
+        // error or a sleeping server must not throw the admin out.
+        if (err?.response?.status !== 401) {
+          toast.error('Server not reachable. Press refresh in a moment.')
+        }
       })
 
     fetch2FAStatus()
@@ -71,52 +83,6 @@ export default function AdminDashboard() {
     window.addEventListener('swiftshare:admin-unauthorized', handleUnauthorized)
     return () => {
       window.removeEventListener('swiftshare:admin-unauthorized', handleUnauthorized)
-    }
-  }, [navigate])
-
-  // Inactivity auto-logout: 30 minutes with 60s warning
-  useEffect(() => {
-    const INACTIVITY_LIMIT_MS = 30 * 60 * 1000
-    const WARNING_TIME_MS = 29 * 60 * 1000
-
-    let warningToastId = null
-    let timeoutId = null
-    let warningTimerId = null
-
-    const resetTimer = () => {
-      if (warningToastId) {
-        toast.dismiss(warningToastId)
-        warningToastId = null
-      }
-      clearTimeout(timeoutId)
-      clearTimeout(warningTimerId)
-
-      warningTimerId = setTimeout(() => {
-        warningToastId = toast(
-          (t) => (
-            <div className="flex flex-col gap-1 text-xs">
-              <span className="font-bold">Inactivity Notice</span>
-              <span>You will be logged out in 60 seconds due to inactivity.</span>
-            </div>
-          ),
-          { duration: 60000, icon: '⏱️' }
-        )
-      }, WARNING_TIME_MS)
-
-      timeoutId = setTimeout(() => {
-        toast.error('Logged out due to 30 minutes of inactivity.')
-        adminLogout().finally(() => navigate('/admin', { replace: true }))
-      }, INACTIVITY_LIMIT_MS)
-    }
-
-    const events = ['mousemove', 'keydown', 'touchstart', 'scroll', 'click']
-    events.forEach((ev) => window.addEventListener(ev, resetTimer, { passive: true }))
-    resetTimer()
-
-    return () => {
-      events.forEach((ev) => window.removeEventListener(ev, resetTimer))
-      clearTimeout(timeoutId)
-      clearTimeout(warningTimerId)
     }
   }, [navigate])
 
@@ -432,12 +398,14 @@ export default function AdminDashboard() {
 
         {/* Panel Container */}
         <main className="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto">
+          <Suspense fallback={<PanelFallback />}>
           {activeTab === 'overview' && <OverviewPanel key={refreshKey} range={range} />}
           {activeTab === 'traffic' && <TrafficPanel key={refreshKey} range={range} />}
           {activeTab === 'transfers' && <TransfersPanel key={refreshKey} range={range} />}
           {activeTab === 'live' && <LivePanel key={refreshKey} />}
           {activeTab === 'system' && <SystemPanel key={refreshKey} />}
           {activeTab === 'audit' && <AuditPanel key={refreshKey} />}
+          </Suspense>
         </main>
       </div>
 
@@ -464,19 +432,25 @@ export default function AdminDashboard() {
 
       {/* Promotional Snapshot Modal */}
       {showShareModal && (
-        <ShareSnapshotModal
-          overviewData={overviewData}
-          range={range}
-          onClose={() => setShowShareModal(false)}
-        />
+        <Suspense fallback={null}>
+          <ShareSnapshotModal
+            overviewData={overviewData}
+            range={range}
+            onClose={() => setShowShareModal(false)}
+          />
+        </Suspense>
       )}
 
       {/* 2FA Authenticator Modal */}
-      <TwoFactorModal
-        isOpen={show2FAModal}
-        onClose={() => setShow2FAModal(false)}
-        onStatusChange={(enabled) => setIs2FAEnabled(enabled)}
-      />
+      {show2FAModal && (
+        <Suspense fallback={null}>
+          <TwoFactorModal
+            isOpen={show2FAModal}
+            onClose={() => setShow2FAModal(false)}
+            onStatusChange={(enabled) => setIs2FAEnabled(enabled)}
+          />
+        </Suspense>
+      )}
     </div>
   )
 }

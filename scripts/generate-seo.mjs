@@ -26,6 +26,8 @@ function getSiteUrl() {
 }
 
 const siteUrl = getSiteUrl()
+// Sitemap lastmod: the day this build ran, so Google sees fresh dates after each deploy.
+const BUILD_DATE = new Date().toISOString().slice(0, 10)
 
 function escapeHtml(str) {
   return String(str || '')
@@ -156,7 +158,7 @@ Sitemap: ${siteUrl}/sitemap.xml
     const loc = canonicalUrl(p.path)
     return `  <url>
     <loc>${loc}</loc>
-    <lastmod>${p.updated || '2026-12-04'}</lastmod>
+    <lastmod>${BUILD_DATE}</lastmod>
   </url>`
   }).join('\n')
 
@@ -239,6 +241,17 @@ async function runPostbuild() {
   } finally {
     renderer.cleanup()
   }
+
+  // app.html: the plain SPA shell for app routes (/admin, /download/:code, ...).
+  // No prerendered page content, no canonical, noindex. vercel.json rewrites
+  // those routes here so they return 200 without showing the home page first.
+  let appHtml = baseHtml
+  appHtml = appHtml.replace(/<title>[^<]*<\/title>/, `<title>${SITE.name}</title>`)
+  appHtml = appHtml.replace(/<meta name="robots" content="[^"]*" \/>/, `<meta name="robots" content="noindex, nofollow, noarchive" />`)
+  appHtml = appHtml.replace(/\s*<link rel="canonical" href="[^"]*" \/>/, '')
+  appHtml = appHtml.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, '')
+  fs.writeFileSync(path.resolve(distDir, 'app.html'), appHtml, 'utf-8')
+  console.log('[SEO:Postbuild] ✓ Generated dist/app.html (SPA shell, noindex)')
 
   // Branded 404.html with noindex
   let errorHtml = baseHtml

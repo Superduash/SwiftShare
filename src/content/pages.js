@@ -2,7 +2,7 @@
 // useSeo (client), the prerender script, the sitemap and verify-seo.
 import { SITE, LIMITS, expiryList } from './site.js'
 
-const UPDATED = '2026-12-04'
+const UPDATED = '2026-12-19'
 
 // kind: 'home' | 'app' | 'content'
 // schema: extra JSON-LD types to emit beyond BreadcrumbList.
@@ -11,9 +11,9 @@ export const CORE_PAGES = [
     path: '/',
     file: 'index',
     kind: 'home',
-    title: 'SwiftShare: online clipboard & file transfer, no sign-up',
-    description: `Send files and text to any device with a 6-digit code or QR. No account, no app. Up to ${LIMITS.maxFiles} files, ${LIMITS.maxTotalMB} MB, deleted after ${expiryList()}.`,
-    h1: 'Send files and text to any device with a 6-digit code',
+    title: 'Online clipboard: copy text & send files between devices | SwiftShare',
+    description: `Free online clipboard. Copy text and send files between phone and PC with a 6-digit code or QR. No sign-up, no app. Up to ${LIMITS.maxFiles} files, ${LIMITS.maxTotalMB} MB, auto-deleted after ${expiryList()}.`,
+    h1: 'Online clipboard & instant file transfer',
     breadcrumb: 'Home',
     updated: UPDATED,
     faq: 'home',

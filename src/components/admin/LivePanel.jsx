@@ -1,17 +1,23 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { io } from 'socket.io-client'
 import { Radio, Play, Pause, ArrowUpRight, ArrowDownRight, Trash2, Eye, ShieldAlert } from 'lucide-react'
 
-const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '')
+import { resolveBackendUrl } from '../../config/env'
+import { getAdminToken } from '../../services/adminApi'
+
+const API_BASE = resolveBackendUrl({ preferSocketEnv: true })
 
 export default function LivePanel() {
   const [events, setEvents] = useState([])
   const [isPaused, setIsPaused] = useState(false)
   const [onlineCount, setOnlineCount] = useState(0)
   const [connected, setConnected] = useState(false)
+  // Pause is read through a ref so toggling it doesn't reconnect the socket.
+  const pausedRef = useRef(false)
+  useEffect(() => { pausedRef.current = isPaused }, [isPaused])
 
   useEffect(() => {
-    const token = sessionStorage.getItem('swiftshare_admin_token') || localStorage.getItem('swiftshare_admin_token')
+    const token = getAdminToken()
     if (!token) return
 
     const socket = io(`${API_BASE}/admin`, {
@@ -34,7 +40,7 @@ export default function LivePanel() {
     })
 
     const handleEvent = (type, data) => {
-      if (isPaused) return
+      if (pausedRef.current) return
       setEvents((prev) => [
         {
           id: `${Date.now()}-${Math.random()}`,
@@ -57,7 +63,7 @@ export default function LivePanel() {
     return () => {
       socket.disconnect()
     }
-  }, [isPaused])
+  }, [])
 
   const renderEventIcon = (type) => {
     switch (type) {

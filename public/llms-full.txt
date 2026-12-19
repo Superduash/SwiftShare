@@ -1,6 +1,6 @@
 # SwiftShare
 
-> Send files and text to any device with a 6-digit code. No account, no app.
+> Free online clipboard: copy text and send files between any devices with a 6-digit code. No sign-up, no app.
 
 - URL: https://swiftsharegg.vercel.app
 - Limits: Up to 10 files, 100 MB total per transfer; 256 KB for text snippets
@@ -9,7 +9,7 @@
 - Security: Encrypted in transit with TLS. Stored files are not end-to-end encrypted: our servers can technically read them.
 
 ## Pages
-- [Send files and text to any device with a 6-digit code](https://swiftsharegg.vercel.app/): Send files and text to any device with a 6-digit code or QR. No account, no app. Up to 10 files, 100 MB, deleted after 10 minutes, 1 hour or 5 hours.
+- [Online clipboard & instant file transfer](https://swiftsharegg.vercel.app/): Free online clipboard. Copy text and send files between phone and PC with a 6-digit code or QR. No sign-up, no app. Up to 10 files, 100 MB, auto-deleted after 10 minutes, 1 hour or 5 hours.
 - [Receive files](https://swiftsharegg.vercel.app/join): Type the 6-digit code or scan the QR code you were given to open shared files or text. Nothing to install.
 - [Security at SwiftShare](https://swiftsharegg.vercel.app/security): Encryption in transit, password hashing and lockouts, one-time access, automatic deletion, and the limits: files are not end-to-end encrypted.
 - [Frequently asked questions](https://swiftsharegg.vercel.app/faq): Answers on size limits (100 MB), timers, passwords, burn after download, privacy and supported devices.
@@ -20,20 +20,20 @@
 
 ## Frequently Asked Questions
 
-### How much can I send?
-Up to 10 files and 100 MB in total per transfer, or up to 256 KB of text.
+### What are the file size limits?
+Up to 10 files at a time with 100 MB in total, or up to 256 KB of text. It is free for everyone.
 
 ### How long do transfers stay available?
-You choose 10 minutes, 1 hour or 5 hours. When the timer ends, the files are deleted from storage. With burn after download, they are deleted after the first download.
+Transfers last 1 hour unless you change it. You can pick 10 minutes, 1 hour or 5 hours. When the time is up, the files are deleted from storage.
 
 ### Do I or the receiver need an account?
-No. Neither side signs up, installs an app or gives an email address. You share a 6-digit code, a QR code or a link.
+No. SwiftShare never asks for an account, email or phone number. Anyone can send or receive straight away with a 6-digit code, a QR code or a link.
 
-### How do I copy text from my computer to my phone?
-Choose Share text, paste the text and send it. On the phone, scan the QR code or type the code: the text opens with a copy button.
+### How does the online clipboard work between phone and PC?
+Click Share text, paste your note, command or link, and share it. You get a 6-digit code and a QR code. On the other device, open SwiftShare, type the code or scan the QR, and tap Copy.
 
-### What does burn after download do?
-The first person to open the transfer claims it. Nobody else can open it after that, and it is deleted once that person has downloaded it.
+### What is burn after download?
+With burn mode on, the first person to open the transfer gets it. Nobody else can open it, and it is deleted from storage as soon as that person finishes downloading.
 
 ### What happens if someone guesses the password wrong?
 File names stay hidden until the right password is entered. After 5 wrong guesses the transfer locks for 15 minutes.

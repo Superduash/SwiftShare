@@ -1,27 +1,29 @@
 // FAQ answers shown on the home page and the FAQ page. FAQPage structured
 // data is generated from the same list, so the markup always matches.
-import { LIMITS, expiryList } from './site.js'
+import { LIMITS, expiryList, EXPIRY_OPTIONS, DEFAULT_EXPIRY_MINUTES } from './site.js'
+
+const DEFAULT_EXPIRY = (EXPIRY_OPTIONS.find((o) => o.value === DEFAULT_EXPIRY_MINUTES) || EXPIRY_OPTIONS[0]).long
 
 const ALL = {
   limits: {
-    q: 'How much can I send?',
-    a: `Up to ${LIMITS.maxFiles} files and ${LIMITS.maxTotalMB} MB in total per transfer, or up to ${LIMITS.maxTextKB} KB of text.`,
+    q: 'What are the file size limits?',
+    a: `Up to ${LIMITS.maxFiles} files at a time with ${LIMITS.maxTotalMB} MB in total, or up to ${LIMITS.maxTextKB} KB of text. It is free for everyone.`,
   },
   expiry: {
     q: 'How long do transfers stay available?',
-    a: `You choose ${expiryList()}. When the timer ends, the files are deleted from storage. With burn after download, they are deleted after the first download.`,
+    a: `Transfers last ${DEFAULT_EXPIRY} unless you change it. You can pick ${expiryList()}. When the time is up, the files are deleted from storage.`,
   },
   account: {
     q: 'Do I or the receiver need an account?',
-    a: 'No. Neither side signs up, installs an app or gives an email address. You share a 6-digit code, a QR code or a link.',
+    a: 'No. SwiftShare never asks for an account, email or phone number. Anyone can send or receive straight away with a 6-digit code, a QR code or a link.',
   },
   clipboard: {
-    q: 'How do I copy text from my computer to my phone?',
-    a: 'Choose Share text, paste the text and send it. On the phone, scan the QR code or type the code: the text opens with a copy button.',
+    q: 'How does the online clipboard work between phone and PC?',
+    a: 'Click Share text, paste your note, command or link, and share it. You get a 6-digit code and a QR code. On the other device, open SwiftShare, type the code or scan the QR, and tap Copy.',
   },
   burn: {
-    q: 'What does burn after download do?',
-    a: 'The first person to open the transfer claims it. Nobody else can open it after that, and it is deleted once that person has downloaded it.',
+    q: 'What is burn after download?',
+    a: 'With burn mode on, the first person to open the transfer gets it. Nobody else can open it, and it is deleted from storage as soon as that person finishes downloading.',
   },
   nearby: {
     q: 'What is the Nearby list?',

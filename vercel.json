@@ -1,6 +1,63 @@
 {
   "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/online-clipboard",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/how-it-works",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/send-files-without-signup",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/share-files-with-qr-code",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/self-destructing-file-sharing",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/password-protected-file-transfer",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/share-text-and-code-snippets",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/airdrop-alternative",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/guides",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/guides/:slug*",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/about",
+      "destination": "/",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     { "source": "/join", "destination": "/join.html" },
     { "source": "/security", "destination": "/security.html" },
@@ -9,13 +66,13 @@
     { "source": "/terms", "destination": "/terms.html" },
     { "source": "/report-abuse", "destination": "/report-abuse.html" },
     { "source": "/changelog", "destination": "/changelog.html" },
-    { "source": "/sender/:code", "destination": "/index.html" },
-    { "source": "/g/:code", "destination": "/index.html" },
-    { "source": "/s/:code", "destination": "/index.html" },
-    { "source": "/download/:code", "destination": "/index.html" },
-    { "source": "/expired", "destination": "/index.html" },
-    { "source": "/admin", "destination": "/index.html" },
-    { "source": "/admin/:path*", "destination": "/index.html" }
+    { "source": "/sender/:code", "destination": "/app.html" },
+    { "source": "/g/:code", "destination": "/app.html" },
+    { "source": "/s/:code", "destination": "/app.html" },
+    { "source": "/download/:code", "destination": "/app.html" },
+    { "source": "/expired", "destination": "/app.html" },
+    { "source": "/admin", "destination": "/app.html" },
+    { "source": "/admin/:path*", "destination": "/app.html" }
   ],
   "headers": [
     {

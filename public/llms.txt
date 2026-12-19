@@ -1,6 +1,6 @@
 # SwiftShare
 
-> Send files and text to any device with a 6-digit code. No account, no app.
+> Free online clipboard: copy text and send files between any devices with a 6-digit code. No sign-up, no app.
 
 - URL: https://swiftsharegg.vercel.app
 - Limits: Up to 10 files, 100 MB total per transfer; 256 KB for text snippets
@@ -9,7 +9,7 @@
 - Security: Encrypted in transit with TLS. Stored files are not end-to-end encrypted: our servers can technically read them.
 
 ## Pages
-- [Send files and text to any device with a 6-digit code](https://swiftsharegg.vercel.app/): Send files and text to any device with a 6-digit code or QR. No account, no app. Up to 10 files, 100 MB, deleted after 10 minutes, 1 hour or 5 hours.
+- [Online clipboard & instant file transfer](https://swiftsharegg.vercel.app/): Free online clipboard. Copy text and send files between phone and PC with a 6-digit code or QR. No sign-up, no app. Up to 10 files, 100 MB, auto-deleted after 10 minutes, 1 hour or 5 hours.
 - [Receive files](https://swiftsharegg.vercel.app/join): Type the 6-digit code or scan the QR code you were given to open shared files or text. Nothing to install.
 - [Security at SwiftShare](https://swiftsharegg.vercel.app/security): Encryption in transit, password hashing and lockouts, one-time access, automatic deletion, and the limits: files are not end-to-end encrypted.
 - [Frequently asked questions](https://swiftsharegg.vercel.app/faq): Answers on size limits (100 MB), timers, passwords, burn after download, privacy and supported devices.
